@@ -521,7 +521,7 @@ class SITuneCorrApp(TuneCorrApp):
             )
             self._update_log(msg)
         else:
-            isnan = _np.isnan([tunex, tuney])
+            isnan = _np.isnan([tunex, tuney]).tolist()
             if any(isnan):
                 sts = False
                 msg = 'ERR:Tune{} returned NaN!'.format(
