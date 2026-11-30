@@ -339,6 +339,10 @@ class SITuneCorrApp(TuneCorrApp):
 
     def set_loop_freq(self, value):
         """Set loop frequency."""
+        if value <= 0:
+            msg = 'ERR:Loop freq. must be greater than zero!'
+            self._update_log(msg)
+            return False
         self._loop_freq = float(value)
         self.run_callbacks('LoopFreq-RB', float(value))
         return True
@@ -351,6 +355,10 @@ class SITuneCorrApp(TuneCorrApp):
             return False
         if not 0 <= value < len(_ETypes.TUNE_SRC):
             msg = "ERR:Invalid tune source!"
+            self._update_log(msg)
+            return False
+        if self._measuring_config:
+            msg = "ERR:Measurement in progress!"
             self._update_log(msg)
             return False
         plane = plane.upper()
@@ -474,8 +482,13 @@ class SITuneCorrApp(TuneCorrApp):
         self.run_callbacks("LoopState-Sts", _Const.LoopState.Closed)
         msg = "INFO:Loop closed!"
         self._update_log(msg)
+
         zer = _np.zeros(2, dtype=float)
         self._loop_pid_errs = [zer, zer.copy(), zer.copy()]
+
+        if not self._update_ref():
+            self._loop_state = _Const.LoopState.Open
+            self.run_callbacks("LoopState-Sel", _Const.LoopState.Open)
 
         while self._loop_state == _Const.LoopState.Closed:
             tplanned = 1.0/self._loop_freq
@@ -560,6 +573,21 @@ class SITuneCorrApp(TuneCorrApp):
             tuney = self._tune_y_pv.value
         else:
             self._update_log('ERR:Could not get the tunes!')
+        isnone = [tunex is None, tuney is None]
+        if any(isnone):
+            sts = False
+            msg = 'ERR:Tune{} returned None!'.format(
+                ['X', 'Y'][isnone.index(True)]
+            )
+            self._update_log(msg)
+        else:
+            isnan = _np.isnan([tunex, tuney]).tolist()
+            if any(isnan):
+                sts = False
+                msg = 'ERR:Tune{} returned NaN!'.format(
+                    ['X', 'Y'][isnan.index(True)]
+                )
+                self._update_log(msg)
         return sts, (tunex, tuney)
 
     def _check_tunes(self, tunex, tuney):
