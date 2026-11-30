@@ -390,6 +390,9 @@ class BaseApp(_Callback):
 
     def set_config_name(self, value):
         """Set configuration name."""
+        if self._loop_state == _Const.LoopState.Closed:
+            self._update_log('ERR:Cant change config. name! FB is on.')
+            return False
         [done, corrparams] = self._get_corrparams(value)
         if done:
             try:
