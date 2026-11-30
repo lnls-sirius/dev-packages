@@ -2415,6 +2415,26 @@ class S3PW(_DeviceSet):
             self.dev_ps_lateral.waveform_freq,
         )
 
+    def cmd_set_coils_slowref(self):
+        """Slow ref mode."""
+        self.dev_ps_central.opmode = 0
+        self.dev_ps_lateral.opmode = 0
+
+    def cmd_set_coils_slowrefsynch(self):
+        """Slow ref synchronization mode."""
+        self.dev_ps_central.opmode = 1
+        self.dev_ps_lateral.opmode = 1
+
+    def cmd_set_coils_rampwfm(self):
+        """Ramp waveform mode."""
+        self.dev_ps_central.opmode = 3
+        self.dev_ps_lateral.opmode = 3
+
+    def cmd_set_coils_migwfm(self):
+        """Mig waveform mode."""
+        self.dev_ps_central.opmode = 4
+        self.dev_ps_lateral.opmode = 4
+
     def calc_slew_rate_from_freq(self, frequency):
         """Calculate slew rate from waveform frequency."""
         if frequency <= 0:
