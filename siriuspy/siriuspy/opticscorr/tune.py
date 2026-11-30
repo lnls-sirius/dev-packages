@@ -512,6 +512,21 @@ class SITuneCorrApp(TuneCorrApp):
             tuney = self._tune_y_pv.value
         else:
             self._update_log('ERR:Could not get the tunes!')
+        isnone = [tunex is None, tuney is None]
+        if any(isnone):
+            sts = False
+            msg = 'ERR:Tune{} returned None!'.format(
+                ['X', 'Y'][isnone.index(True)]
+            )
+            self._update_log(msg)
+        else:
+            isnan = _np.isnan([tunex, tuney])
+            if any(isnan):
+                sts = False
+                msg = 'ERR:Tune{} returned NaN!'.format(
+                    ['X', 'Y'][isnan.index(True)]
+                )
+                self._update_log(msg)
         return sts, (tunex, tuney)
 
     def _check_tunes(self, tunex, tuney):
