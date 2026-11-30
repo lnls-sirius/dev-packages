@@ -478,7 +478,6 @@ class SITuneCorrApp(TuneCorrApp):
     # --- feedback methods ---
     def _do_auto_corr(self):
         """."""
-        self._update_ref()
         self.run_callbacks("LoopState-Sts", _Const.LoopState.Closed)
         msg = "INFO:Loop closed!"
         self._update_log(msg)
