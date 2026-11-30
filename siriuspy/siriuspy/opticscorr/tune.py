@@ -343,6 +343,10 @@ class SITuneCorrApp(TuneCorrApp):
             msg = "ERR:Invalid tune source!"
             self._update_log(msg)
             return False
+        if self._measuring_config:
+            msg = "ERR:Measurement in progress!"
+            self._update_log(msg)
+            return False
         self._tune_source = value
         pvnames = _ETypes.TUNE_SRC_PVS[self._tune_source]
         pvx, pvy = _SiriusPVName(pvnames[0]), _SiriusPVName(pvnames[1])
