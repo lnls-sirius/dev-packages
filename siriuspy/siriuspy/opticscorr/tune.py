@@ -325,6 +325,10 @@ class SITuneCorrApp(TuneCorrApp):
 
     def set_loop_freq(self, value):
         """Set loop frequency."""
+        if value <= 0:
+            msg = 'ERR:Loop freq. must be greater than zero!'
+            self._update_log(msg)
+            return False
         self._loop_freq = float(value)
         self.run_callbacks('LoopFreq-RB', float(value))
         return True
