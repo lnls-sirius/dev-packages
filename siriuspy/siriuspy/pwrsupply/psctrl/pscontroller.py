@@ -1,6 +1,7 @@
 """Controller classes."""
 
 from ...search import PSSearch as _PSSearch
+from ...namesys import SiriusPVName as _PVName
 
 
 class PSController:
@@ -68,10 +69,14 @@ class PSController:
 
     def read(self, devname, field):
         """Read pv value."""
-        pvname = devname + ':' + field
+        pvname = PSController._get_pvname(devname, field)
         if field == 'CtrlLoop-Sts':
-            sts = self._readers[devname + ':CtrlLoop-Sts']
-            sel = self._readers[devname + ':CtrlLoop-Sel']
+            sts = self._readers[
+                PSController._get_pvname(devname, 'CtrlLoop-Sts')
+            ]
+            sel = self._readers[
+                PSController._get_pvname(devname, 'CtrlLoop-Sel')
+            ]
             if sts.read() != sel.read():
                 sel.apply(sts.read())
 
@@ -84,7 +89,7 @@ class PSController:
         """Read non-ignored-field values from device."""
         values = dict()
         for field in self._fields_not_ignored:
-            pvname = devname + ':' + field
+            pvname = PSController._get_pvname(devname, field)
             value = self.read(devname, field)
             values[pvname] = value
         return values
@@ -93,13 +98,12 @@ class PSController:
         """Write value to pv."""
         priority_pvs = dict()
 
-        pvname = devname + ':' + field
+        pvname = PSController._get_pvname(devname, field)
         if pvname in self._writers:
             self._writers[pvname].execute(value)
 
-        # update all setpoint properties upon return from SOFBMode or IDFFMode
-        if value == 0 and (
-                ('SOFBMode-Sel' in field) or ('IDFFMode-Sel' in field)):
+        # update all setpoint properties upon return from IDFFMode
+        if value == 0 and 'IDFFMode-Sel' in field:
             self._update_setpoints(devname)
 
         # return priority pvs
@@ -124,7 +128,7 @@ class PSController:
 
             # ignore strength fields
             *_, prop = key.split(':')
-            if prop in PSController._FIELDS_IGNORED:
+            if prop.endswith((tuple(PSController._FIELDS_IGNORED))):
                 continue
 
             # initiliaze setpoint fields using corresponding readers
@@ -162,8 +166,8 @@ class PSController:
     def _get_fields(self):
         fields = set()
         for name in self._readers:
-            split = name.split(':')
-            fields.add(split[-1])
+            _, field = self._split_pvname(name)
+            fields.add(field)
         return fields
 
     def _update_setpoints(self, devname):
@@ -175,6 +179,34 @@ class PSController:
     def _get_readback_field(field):
         # NOTE: to be updated
         return field.replace('-Sel', '-Sts').replace('-SP', '-RB')
+
+    @staticmethod
+    def _get_pvname(devname, field):
+        pvname = _PVName(devname)
+        if pvname.dis != 'PS':
+            # special case, for power supplies that are not
+            # Magnet Power Supplies (PS discipline)
+            pvname = pvname.substitute(propty=pvname.propty_name + field)
+        else:
+            pvname = pvname.substitute(propty=field)
+        return pvname
+
+    def _split_pvname(self, pvname):
+        if pvname.dis != 'PS':
+            # special case, for power supplies that are not
+            # Magnet Power Supplies (PS discipline)
+            devname, propty = '', ''
+            for name in self._devname2devid:
+                if pvname.startswith(name):
+                    devname = name
+                    propty = pvname.split(name)[1]
+            if not devname:
+                raise ValueError(
+                    'could not identify a proper device name in pvname'
+                )
+        else:
+            devname, propty = pvname.device_name, pvname.propty
+        return devname, propty
 
 
 class StandardPSController(PSController):
@@ -203,13 +235,11 @@ class StandardPSController(PSController):
         """Write value to pv."""
         priority_pvs = dict()
 
-        pvname = devname + ':' + field
+        pvname = PSController._get_pvname(devname, field)
         if pvname not in self._writers:
             return priority_pvs
 
-        if field == 'SOFBCurrent-SP':
-            self._set_sofb_current(pvname, value, devname, field, priority_pvs)
-        elif field == 'IDFFMode-Sel':
+        if field == 'IDFFMode-Sel':
             self._set_idff_mode(pvname, value, devname, field, priority_pvs)
         elif field in StandardPSController.PARMS_SIGGEN:
             self._set_siggen(pvname, value, devname, field, priority_pvs)
@@ -218,9 +248,8 @@ class StandardPSController(PSController):
         else:
             self._writers[pvname].execute(value)
 
-        # update all setpoint properties upon return from SOFBMode or IDFFMode
-        if (('SOFBMode-Sel' in field) or ('IDFFMode-Sel' in field)) and \
-                value == 0:
+        # update all setpoint properties upon return from IDFFMode
+        if 'IDFFMode-Sel' in field and value == 0:
             self._update_setpoints(devname)
 
         # return priority pvs
@@ -245,28 +274,6 @@ class StandardPSController(PSController):
         values[idx] = value
         self._writers[pvname].execute(values)
 
-    def _set_sofb_current(self, pvname, value, devname, field, priority_pvs):
-        _ = field
-
-        # set actual SOFBCurrent-SP
-        self._writers[pvname].execute(value)
-
-        # add readback SOFBCurrent PVs (same device)
-        for suffix in ('-RB', 'Ref-Mon', '-Mon'):
-            pvn = pvname.replace('-SP', suffix)
-            reader = self._readers[pvn]
-            priority_pvs[pvn] = reader.read()
-
-        # add priority SOFBCurrent-SP for other
-        # devices in the same UDC.
-        for udc_devnames in self._udc2dev.values():
-            if devname in udc_devnames:
-                # loop over other UDC devices
-                for devname_ in udc_devnames:
-                    if devname_ != devname:
-                        pvn = devname_ + ':SOFBCurrent-SP'
-                        priority_pvs[pvn] = value
-
     def _set_idff_mode(self, pvname, value, devname, field, priority_pvs):
         _, _, _ = pvname, field, priority_pvs
         # loop over all UDC devices
@@ -279,14 +286,20 @@ class StandardPSController(PSController):
 
     def _get_siggen_arg_values(self, devname):
         """Get cfg_siggen args."""
-        args = [self._readers[devname + ':' + arg].read()
-                for arg in StandardPSController.PARMS_SIGGEN[:-1]]
+        args = [
+            self._readers[PSController._get_pvname(devname, arg)].read()
+            for arg in StandardPSController.PARMS_SIGGEN[:-1]
+        ]
         aux = StandardPSController.PARMS_SIGGEN[-1]
-        args.extend(self._readers[devname + ':' + aux].read())
+        args.extend(
+            self._readers[PSController._get_pvname(devname, aux)].read()
+        )
         return args
 
     def _get_wfm_arg_values(self, devname):
         """Get Wfm args."""
-        args = [self._readers[devname + ':' + arg].read()
-                for arg in StandardPSController.PARMS_WFM]
+        args = [
+            self._readers[PSController._get_pvname(devname, arg)].read()
+            for arg in StandardPSController.PARMS_WFM
+        ]
         return args

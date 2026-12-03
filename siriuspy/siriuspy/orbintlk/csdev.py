@@ -101,7 +101,7 @@ class Const(_csdev.Const):
     ]
     FOUTSFIXED_RXENBL = {
         'CA-RaTim:TI-Fout-1': 0b01111111,
-        'CA-RaTim:TI-Fout-2': 0b01110101,
+        'CA-RaTim:TI-Fout-2': 0b01110111,
         'CA-RaTim:TI-Fout-3': 0b11111111,
         'CA-RaTim:TI-Fout-4': 0b11111111,
         'CA-RaTim:TI-Fout-5': 0b11111111,
@@ -151,7 +151,9 @@ class Const(_csdev.Const):
         'IA-07RaBPM:TI-AMCFPGAEVR': 'IA-06RaBPM:TI-EVR',
         'IA-08RaBPM:TI-AMCFPGAEVR': 'IA-08RaBPM:TI-EVR',
         'IA-10RaBPM:TI-AMCFPGAEVR': 'IA-10RaBPM:TI-EVR',
+        'IA-11RaBPM:TI-AMCFPGAEVR': 'IA-10RaBPM:TI-EVR',
         'IA-14RaBPM:TI-AMCFPGAEVR': 'IA-14RaDiag03:TI-EVE',
+        'IA-15RaBPM:TI-AMCFPGAEVR': 'IA-15RaBPM:TI-EVE',
     }
 
     __EVG_CONFIGS = None
@@ -229,10 +231,15 @@ class Const(_csdev.Const):
 
         # interlock redundancy table for fout outs
         self.intlkr_fouttable = {
-            self.trigsrc2fout_map[k]: self.trigsrc2fout_map[v]
+            self.trigsrc2fout_map[k]: [self.trigsrc2fout_map[v], ]
             for k, v in self.REDUNDANCY_TABLE.items()}
-        self.intlkr_fouttable.update(
-            {v: k for k, v in self.intlkr_fouttable.items()})
+        auxtable = dict()
+        for foutafcti, foutredlist in self.intlkr_fouttable.items():
+            foutred = foutredlist[0]
+            if foutred not in auxtable:
+                auxtable.update({foutred: list()})
+            auxtable[foutred].append(foutafcti)
+        self.intlkr_fouttable.update(auxtable)
 
         # bpm names and nicknames
         self.bpm_names = _BPMSearch.get_names({'sec': 'SI', 'dev': 'BPM'})

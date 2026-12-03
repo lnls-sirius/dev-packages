@@ -1,7 +1,8 @@
 """ClientArchiver Exception Classes."""
 
 import asyncio as _asyncio
-import urllib as _urllib
+
+import aiohttp.client_exceptions as _aio_excep
 
 
 class ClientArchError(Exception):
@@ -16,13 +17,17 @@ class TimeoutError(ClientArchError, _asyncio.TimeoutError):
     """ClientArch Timeout Exception."""
 
 
+class PayloadError(ClientArchError, _aio_excep.ClientPayloadError):
+    """ClientArch Timeout Exception."""
+
+
 class RuntimeError(ClientArchError, RuntimeError):
     """ClientArch Runtime Exception."""
 
 
 class TypeError(ClientArchError, TypeError):
     """ClientArch TypeError Exception."""
-    
+
 
 class IndexError(ClientArchError, IndexError):
     """ClientArch IndexError Exception."""

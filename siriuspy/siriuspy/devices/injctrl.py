@@ -4,7 +4,6 @@ import numpy as _np
 
 from ..clientarch import Time
 from ..injctrl.csdev import Const as _Const
-
 from .device import Device as _Device
 
 
@@ -20,71 +19,151 @@ class InjCtrl(_Device):
     TopUpSts = _Const.TopUpSts
     BiasFBModelTypes = _Const.BiasFBModelTypes
     IdleRun = _Const.IdleRunning
+    AccumSts = _Const.AccumSts
 
     PROPERTIES_DEFAULT = (
-        'Mode-Sel', 'Mode-Sts',
-        'Type-Sel', 'Type-Sts', 'Type-Mon', 'TypeCmdSts-Mon',
-        'SglBunBiasVolt-SP', 'SglBunBiasVolt-RB',
-        'MultBunBiasVolt-SP', 'MultBunBiasVolt-RB',
+        'Mode-Sel',
+        'Mode-Sts',
+        'Type-Sel',
+        'Type-Sts',
+        'Type-Mon',
+        'TypeCmdSts-Mon',
+        'SglBunBiasVolt-SP',
+        'SglBunBiasVolt-RB',
+        'MultBunBiasVolt-SP',
+        'MultBunBiasVolt-RB',
         'BiasVoltCmdSts-Mon',
-        'FilaOpCurr-SP', 'FilaOpCurr-RB', 'FilaOpCurrCmdSts-Mon',
-        'HVOpVolt-SP', 'HVOpVolt-RB', 'HVOpVoltCmdSts-Mon',
-        'PUMode-Sel', 'PUMode-Sts', 'PUMode-Mon', 'PUModeCmdSts-Mon',
-        'PUModeDeltaPosAng-SP', 'PUModeDeltaPosAng-RB',
-        'PUModeDpKckrDlyRef-SP', 'PUModeDpKckrDlyRef-RB',
-        'PUModeDpKckrKick-SP', 'PUModeDpKckrKick-RB',
-        'TargetCurrent-SP', 'TargetCurrent-RB',
-        'BucketListStart-SP', 'BucketListStart-RB',
-        'BucketListStop-SP', 'BucketListStop-RB',
-        'BucketListStep-SP', 'BucketListStep-RB',
-        'TopUpState-Sel', 'TopUpState-Sts',
-        'TopUpPeriod-SP', 'TopUpPeriod-RB',
-        'TopUpHeadStartTime-SP', 'TopUpHeadStartTime-RB',
+        'FilaOpCurr-SP',
+        'FilaOpCurr-RB',
+        'FilaOpCurrCmdSts-Mon',
+        'HVOpVolt-SP',
+        'HVOpVolt-RB',
+        'HVOpVoltCmdSts-Mon',
+        'PUMode-Sel',
+        'PUMode-Sts',
+        'PUMode-Mon',
+        'PUModeCmdSts-Mon',
+        'PUModeDeltaPosAng-SP',
+        'PUModeDeltaPosAng-RB',
+        'PUModeDpKckrDlyRef-SP',
+        'PUModeDpKckrDlyRef-RB',
+        'PUModeDpKckrKick-SP',
+        'PUModeDpKckrKick-RB',
+        'TargetCurrent-SP',
+        'TargetCurrent-RB',
+        'BucketListStart-SP',
+        'BucketListStart-RB',
+        'BucketListStop-SP',
+        'BucketListStop-RB',
+        'BucketListStep-SP',
+        'BucketListStep-RB',
+        'AccumState-Sel',
+        'AccumState-Sts',
+        'TopUpState-Sel',
+        'TopUpState-Sts',
+        'TopUpPeriod-SP',
+        'TopUpPeriod-RB',
+        'TopUpHeadStartTime-SP',
+        'TopUpHeadStartTime-RB',
         'TopUpNextInj-Mon',
-        'TopUpNrPulses-SP', 'TopUpNrPulses-RB',
-        'InjSysTurnOn-Cmd', 'InjSysTurnOff-Cmd',
-        'InjSysCmdDone-Mon', 'InjSysCmdSts-Mon',
-        'InjSysTurnOnOrder-SP', 'InjSysTurnOnOrder-RB',
-        'InjSysTurnOffOrder-SP', 'InjSysTurnOffOrder-RB',
-        'RFKillBeam-Cmd', 'RFKillBeam-Mon',
-        'DiagStatus-Mon', 'InjStatus-Mon',
+        'TopUpNrPulses-SP',
+        'TopUpNrPulses-RB',
+        'InjSysTurnOn-Cmd',
+        'InjSysTurnOff-Cmd',
+        'InjSysCmdDone-Mon',
+        'InjSysCmdSts-Mon',
+        'InjSysTurnOnOrder-SP',
+        'InjSysTurnOnOrder-RB',
+        'InjSysTurnOffOrder-SP',
+        'InjSysTurnOffOrder-RB',
+        'RFKillBeam-Cmd',
+        'RFKillBeam-Mon',
+        'DiagStatus-Mon',
+        'InjStatus-Mon',
         #  ----- bias feedback -----
-        'BiasFBLoopState-Sel', 'BiasFBLoopState-Sts',
-        'BiasFBMinVoltage-SP', 'BiasFBMinVoltage-RB',
-        'BiasFBMaxVoltage-SP', 'BiasFBMaxVoltage-RB',
-        'BiasFBModelType-Sel', 'BiasFBModelType-Sts',
-        'BiasFBModelMaxNrPts-SP', 'BiasFBModelMaxNrPts-RB',
+        'BiasFBLoopState-Sel',
+        'BiasFBLoopState-Sts',
+        'BiasFBMinVoltage-SP',
+        'BiasFBMinVoltage-RB',
+        'BiasFBMaxVoltage-SP',
+        'BiasFBMaxVoltage-RB',
+        'BiasFBModelType-Sel',
+        'BiasFBModelType-Sts',
+        'BiasFBModelMaxNrPts-SP',
+        'BiasFBModelMaxNrPts-RB',
         'BiasFBModelNrPts-Mon',
-        'BiasFBModelAutoFitParams-Sel', 'BiasFBModelAutoFitParams-Sts',
-        'BiasFBModelAutoFitEveryNrPts-SP', 'BiasFBModelAutoFitEveryNrPts-RB',
-        'BiasFBModelNrPtsAfterFit-Mon', 'BiasFBModelFitParamsNow-Cmd',
-        'BiasFBModelUpdateData-Sel', 'BiasFBModelUpdateData-Sts',
-        'BiasFBModelDataBias-SP', 'BiasFBModelDataBias-RB',
+        'BiasFBModelAutoFitParams-Sel',
+        'BiasFBModelAutoFitParams-Sts',
+        'BiasFBModelAutoFitEveryNrPts-SP',
+        'BiasFBModelAutoFitEveryNrPts-RB',
+        'BiasFBModelNrPtsAfterFit-Mon',
+        'BiasFBModelFitParamsNow-Cmd',
+        'BiasFBModelUpdateData-Sel',
+        'BiasFBModelUpdateData-Sts',
+        'BiasFBModelDataBias-SP',
+        'BiasFBModelDataBias-RB',
         'BiasFBModelDataBias-Mon',
-        'BiasFBModelDataInjCurr-SP', 'BiasFBModelDataInjCurr-RB',
+        'BiasFBModelDataInjCurr-SP',
+        'BiasFBModelDataInjCurr-RB',
         'BiasFBModelDataInjCurr-Mon',
-        'BiasFBLinModAngCoeff-SP', 'BiasFBLinModAngCoeff-RB',
+        'BiasFBLinModAngCoeff-SP',
+        'BiasFBLinModAngCoeff-RB',
         'BiasFBLinModAngCoeff-Mon',
-        'BiasFBLinModOffCoeff-SP', 'BiasFBLinModOffCoeff-RB',
+        'BiasFBLinModOffCoeff-SP',
+        'BiasFBLinModOffCoeff-RB',
         'BiasFBLinModOffCoeff-Mon',
-        'BiasFBLinModInferenceInjCurr-Mon', 'BiasFBLinModInferenceBias-Mon',
-        'BiasFBLinModPredBias-Mon', 'BiasFBLinModPredInjCurrAvg-Mon',
-        'BiasFBGPModNoiseStd-SP', 'BiasFBGPModNoiseStd-RB',
+        'BiasFBLinModInferenceInjCurr-Mon',
+        'BiasFBLinModInferenceBias-Mon',
+        'BiasFBLinModPredBias-Mon',
+        'BiasFBLinModPredInjCurrAvg-Mon',
+        'BiasFBGPModNoiseStd-SP',
+        'BiasFBGPModNoiseStd-RB',
         'BiasFBGPModNoiseStd-Mon',
-        'BiasFBGPModKernStd-SP', 'BiasFBGPModKernStd-RB',
+        'BiasFBGPModKernStd-SP',
+        'BiasFBGPModKernStd-RB',
         'BiasFBGPModKernStd-Mon',
-        'BiasFBGPModKernLenScl-SP', 'BiasFBGPModKernLenScl-RB',
+        'BiasFBGPModKernLenScl-SP',
+        'BiasFBGPModKernLenScl-RB',
         'BiasFBGPModKernLenScl-Mon',
-        'BiasFBGPModInferenceInjCurr-Mon', 'BiasFBGPModInferenceBias-Mon',
-        'BiasFBGPModPredBias-Mon', 'BiasFBGPModPredInjCurrAvg-Mon',
+        'BiasFBGPModInferenceInjCurr-Mon',
+        'BiasFBGPModInferenceBias-Mon',
+        'BiasFBGPModPredBias-Mon',
+        'BiasFBGPModPredInjCurrAvg-Mon',
         'BiasFBGPModPredInjCurrStd-Mon',
-        )
+        #  ----- topup standby & warmup -----
+        'TopUpLIWarmUpEnbl-Sel',
+        'TopUpLIWarmUpEnbl-Sts',
+        'TopUpBOPSStandbyEnbl-Sel',
+        'TopUpBOPSStandbyEnbl-Sts',
+        'TopUpBORFStandbyEnbl-Sel',
+        'TopUpBORFStandbyEnbl-Sts',
+        'TopUpBOInjKckrStandbyEnbl-Sel',
+        'TopUpBOInjKckrStandbyEnbl-Sts',
+        'TopUpBOEjeKckrStandbyEnbl-Sel',
+        'TopUpBOEjeKckrStandbyEnbl-Sts',
+        'TopUpSIInjDpKckrStandbyEnbl-Sel',
+        'TopUpSIInjDpKckrStandbyEnbl-Sts',
+        'TopUpSIInjNLKckrStandbyEnbl-Sel',
+        'TopUpSIInjNLKckrStandbyEnbl-Sts',
+        'TopUpTBInjSeptStandbyEnbl-Sel',
+        'TopUpTBInjSeptStandbyEnbl-Sts',
+        'TopUpTSEjeSeptFStandbyEnbl-Sel',
+        'TopUpTSEjeSeptFStandbyEnbl-Sts',
+        'TopUpTSEjeSeptGStandbyEnbl-Sel',
+        'TopUpTSEjeSeptGStandbyEnbl-Sts',
+        'TopUpTSInjSeptFStandbyEnbl-Sel',
+        'TopUpTSInjSeptFStandbyEnbl-Sts',
+        'TopUpTSInjSeptG1StandbyEnbl-Sel',
+        'TopUpTSInjSeptG1StandbyEnbl-Sts',
+        'TopUpTSInjSeptG2StandbyEnbl-Sel',
+        'TopUpTSInjSeptG2StandbyEnbl-Sts',
+    )
 
     class DEVICES:
         """Devices names."""
 
         AS = 'AS-Glob:AP-InjCtrl'
-        ALL = (AS, )
+        ALL = (AS,)
 
     def __init__(self, devname=None, props2init='all'):
         """Init."""
@@ -116,7 +195,7 @@ class InjCtrl(_Device):
         """Wait Mode-Sts to reach `injmode` value."""
         if isinstance(injmode, str):
             injmode = self.InjMode._fields.index(injmode)
-        return self._wait('Mode-Sts', injmode, timeout=timeout)
+        return self.wait('Mode-Sts', injmode, timeout=timeout)
 
     @property
     def injtype(self):
@@ -144,8 +223,7 @@ class InjCtrl(_Device):
 
     def wait_injtype_cmd_finish(self, timeout=None):
         """Wait TypeCmdSts-Mon to reach `Idle` value."""
-        return self._wait(
-            'TypeCmdSts-Mon', self.IdleRun.Idle, timeout=timeout)
+        return self.wait('TypeCmdSts-Mon', self.IdleRun.Idle, timeout=timeout)
 
     @property
     def bias_volt_sglbun(self):
@@ -172,8 +250,9 @@ class InjCtrl(_Device):
 
     def wait_bias_volt_cmd_finish(self, timeout=None):
         """Wait BiasVoltCmdSts-Mon to reach `Idle` value."""
-        return self._wait(
-            'BiasVoltCmdSts-Mon', self.IdleRun.Idle, timeout=timeout)
+        return self.wait(
+            'BiasVoltCmdSts-Mon', self.IdleRun.Idle, timeout=timeout
+        )
 
     @property
     def filacurr_opvalue(self):
@@ -191,8 +270,9 @@ class InjCtrl(_Device):
 
     def wait_filacurr_cmd_finish(self, timeout=None):
         """Wait FilaOpCurrCmdSts-Mon to reach `Idle` value."""
-        return self._wait(
-            'FilaOpCurrCmdSts-Mon', self.IdleRun.Idle, timeout=timeout)
+        return self.wait(
+            'FilaOpCurrCmdSts-Mon', self.IdleRun.Idle, timeout=timeout
+        )
 
     @property
     def hvolt_opvalue(self):
@@ -210,8 +290,9 @@ class InjCtrl(_Device):
 
     def wait_hvolt_cmd_finish(self, timeout=None):
         """Wait HVOpVoltCmdSts-Mon to reach `Idle` value."""
-        return self._wait(
-            'HVOpVoltCmdSts-Mon', self.IdleRun.Idle, timeout=timeout)
+        return self.wait(
+            'HVOpVoltCmdSts-Mon', self.IdleRun.Idle, timeout=timeout
+        )
 
     @property
     def pumode_delta_posang(self):
@@ -266,25 +347,28 @@ class InjCtrl(_Device):
 
     def wait_pumode_cmd_finish(self, timeout=None):
         """Wait PUModeCmdSts-Mon to reach `Idle` value."""
-        return self._wait(
-            'PUModeCmdSts-Mon', self.IdleRun.Idle, timeout=timeout)
+        return self.wait(
+            'PUModeCmdSts-Mon', self.IdleRun.Idle, timeout=timeout
+        )
 
     def cmd_change_pumode_to_onaxis(self, timeout=10):
         """Change PUMode to On-Axis injection."""
         self.pumode = self.PUMode.OnAxis
-        return self._wait('PUMode-Mon', self.PUModeMon.OnAxis, timeout=timeout)
+        return self.wait('PUMode-Mon', self.PUModeMon.OnAxis, timeout=timeout)
 
     def cmd_change_pumode_to_accumulation(self, timeout=10):
         """Change PUMode to accumulation."""
         self.pumode = self.PUMode.Accumulation
-        return self._wait(
-            'PUMode-Mon', self.PUModeMon.Accumulation, timeout=timeout)
+        return self.wait(
+            'PUMode-Mon', self.PUModeMon.Accumulation, timeout=timeout
+        )
 
     def cmd_change_pumode_to_optimization(self, timeout=10):
         """Change PUMode to optimization."""
         self.pumode = self.PUMode.Optimization
-        return self._wait(
-            'PUMode-Mon', self.PUModeMon.Optimization, timeout=timeout)
+        return self.wait(
+            'PUMode-Mon', self.PUModeMon.Optimization, timeout=timeout
+        )
 
     @property
     def target_current(self):
@@ -336,6 +420,20 @@ class InjCtrl(_Device):
     # ----- injection mode properties -----
 
     @property
+    def accum_state(self):
+        """Accum state (Off, Waiting, TurningOn, Injecting or TurningOff)."""
+        return self['AccumState-Sts']
+
+    @accum_state.setter
+    def accum_state(self, value):
+        self._enum_setter('AccumState-Sel', value, self.OffOn)
+
+    @property
+    def accum_state_str(self):
+        """Top-up state (Off, Waiting, TurningOn, Injecting or TurningOff)."""
+        return self.AccumSts._fields[self['AccumState-Sts']]
+
+    @property
     def topup_state(self):
         """Top-up state (Off, Waiting, TurningOn, Injecting or TurningOff)."""
         return self['TopUpState-Sts']
@@ -385,6 +483,35 @@ class InjCtrl(_Device):
     def topup_nextinj_time(self):
         """Next topup scheduled injection Time object."""
         return Time.fromtimestamp(self['TopUpNextInj-Mon'])
+
+    @property
+    def accum_state(self):
+        """Accumulation state."""
+        return self['AccumState-Sts']
+
+    @accum_state.setter
+    def accum_state(self, value):
+        self._enum_setter('AccumState-Sel', value, self.OffOn)
+
+    def cmd_turn_on_accum(self, timeout=None):
+        """Turn on accumulation mode."""
+        self.accum_state = self.OffOn.On
+        return self.wait_accum_start(timeout=timeout)
+
+    def cmd_turn_off_accum(self, timeout=None):
+        """Turn off accumulation mode."""
+        self.accum_state = self.OffOn.Off
+        return self.wait_accum_finish(timeout=timeout)
+
+    def wait_accum_start(self, timeout=None):
+        """."""
+        return self.wait(
+            'AccumState-Sts', self.AccumSts.Injecting, timeout=timeout
+        )
+
+    def wait_accum_finish(self, timeout=None):
+        """."""
+        return self.wait('AccumState-Sts', self.AccumSts.Off, timeout=timeout)
 
     # ----- bias feedback properties -----
 
@@ -618,6 +745,125 @@ class InjCtrl(_Device):
         """Bias for bias FB GB model prediction."""
         return self['BiasFBGPModPredBias-Mon']
 
+    # ----- topup standby & warmup properties -----
+
+    @property
+    def topup_warmup_li_rf(self):
+        """LI PU/RF warm up."""
+        return self['TopUpLIWarmUpEnbl-Sts']
+
+    @topup_warmup_li_rf.setter
+    def topup_warmup_li_rf(self, value):
+        self._enum_setter('TopUpLIWarmUpEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_bo_ps(self):
+        """BO PS standby."""
+        return self['TopUpBOPSStandbyEnbl-Sts']
+
+    @topup_standby_bo_ps.setter
+    def topup_standby_bo_ps(self, value):
+        self._enum_setter('TopUpBOPSStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_bo_rf(self):
+        """BO RF standby."""
+        return self['TopUpBORFStandbyEnbl-Sts']
+
+    @topup_standby_bo_rf.setter
+    def topup_standby_bo_rf(self, value):
+        self._enum_setter('TopUpBORFStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_bo_injkckr(self):
+        """BO InjKckr standby."""
+        return self['TopUpBOInjKckrStandbyEnbl-Sts']
+
+    @topup_standby_bo_injkckr.setter
+    def topup_standby_bo_injkckr(self, value):
+        self._enum_setter('TopUpBOInjKckrStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_bo_ejekckr(self):
+        """BO EjeKckr standby."""
+        return self['TopUpBOEjeKckrStandbyEnbl-Sts']
+
+    @topup_standby_bo_ejekckr.setter
+    def topup_standby_bo_ejekckr(self, value):
+        self._enum_setter('TopUpBOEjeKckrStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_si_injdpkckr(self):
+        """SI Inj DpKckr standby."""
+        return self['TopUpSIInjDpKckrStandbyEnbl-Sts']
+
+    @topup_standby_si_injdpkckr.setter
+    def topup_standby_si_injdpkckr(self, value):
+        self._enum_setter('TopUpSIInjDpKckrStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_si_injnlkckr(self):
+        """SI Inj NLKckr standby."""
+        return self['TopUpSIInjNLKckrStandbyEnbl-Sts']
+
+    @topup_standby_si_injnlkckr.setter
+    def topup_standby_si_injnlkckr(self, value):
+        self._enum_setter('TopUpSIInjNLKckrStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_tb_injsept(self):
+        """TB InjSept standby."""
+        return self['TopUpTBInjSeptStandbyEnbl-Sts']
+
+    @topup_standby_tb_injsept.setter
+    def topup_standby_tb_injsept(self, value):
+        self._enum_setter('TopUpTBInjSeptStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_ts_ejesept_f(self):
+        """TS EjeSeptF standby."""
+        return self['TopUpTSEjeSeptFStandbyEnbl-Sts']
+
+    @topup_standby_ts_ejesept_f.setter
+    def topup_standby_ts_ejesept_f(self, value):
+        self._enum_setter('TopUpTSEjeSeptFStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_ts_ejesept_g(self):
+        """TS EjeSeptG standby."""
+        return self['TopUpTSEjeSeptGStandbyEnbl-Sts']
+
+    @topup_standby_ts_ejesept_g.setter
+    def topup_standby_ts_ejesept_g(self, value):
+        self._enum_setter('TopUpTSEjeSeptGStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_ts_injsept_f(self):
+        """TS InjSeptF standby."""
+        return self['TopUpTSInjSeptFStandbyEnbl-Sts']
+
+    @topup_standby_ts_injsept_f.setter
+    def topup_standby_ts_injsept_f(self, value):
+        self._enum_setter('TopUpTSInjSeptFStandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_ts_injsept_g1(self):
+        """TS InjSeptG-1 standby."""
+        return self['TopUpTSInjSeptG1StandbyEnbl-Sts']
+
+    @topup_standby_ts_injsept_g1.setter
+    def topup_standby_ts_injsept_g1(self, value):
+        self._enum_setter('TopUpTSInjSeptG1StandbyEnbl-Sel', value, self.OffOn)
+
+    @property
+    def topup_standby_ts_injsept_g2(self):
+        """TS InjSeptG-2 standby."""
+        return self['TopUpTSInjSeptG2StandbyEnbl-Sts']
+
+    @topup_standby_ts_injsept_g2.setter
+    def topup_standby_ts_injsept_g2(self, value):
+        self._enum_setter('TopUpTSInjSeptG2StandbyEnbl-Sel', value, self.OffOn)
+
     # ----- injection system properties -----
 
     def cmd_injsys_turn_on(self):
@@ -629,7 +875,7 @@ class InjCtrl(_Device):
     def injsys_turn_on_order(self):
         """Injection system turn on command order.
 
-        Return
+        Return:
         ------
         str
             A string of a list with the reference of the handlers,
@@ -651,7 +897,7 @@ class InjCtrl(_Device):
     def injsys_turn_off_order(self):
         """Injection system turn on command order.
 
-        Return
+        Return:
         ------
         str
             A string of a list with the reference of the handlers,
@@ -671,8 +917,9 @@ class InjCtrl(_Device):
 
     def wait_injsys_cmd_finish(self, timeout=None):
         """Wait InjSysCmdSts-Mon to reach `Idle` value."""
-        return self._wait(
-            'InjSysCmdSts-Mon', self.IdleRun.Idle, timeout=timeout)
+        return self.wait(
+            'InjSysCmdSts-Mon', self.IdleRun.Idle, timeout=timeout
+        )
 
     def check_injsys_cmd_completed(self):
         """Check whether InjSys command completed succesfully."""
@@ -698,8 +945,7 @@ class InjCtrl(_Device):
 
     def wait_rfkillbeam_cmd_finish(self, timeout=None):
         """Wait RFKillBeam-Mon to reach `Idle` value."""
-        return self._wait(
-            'RFKillBeam-Mon', self.IdleRun.Idle, timeout=timeout)
+        return self.wait('RFKillBeam-Mon', self.IdleRun.Idle, timeout=timeout)
 
     # ----- diagnostics properties -----
 

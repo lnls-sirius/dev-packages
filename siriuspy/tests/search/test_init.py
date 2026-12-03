@@ -9,6 +9,7 @@ from siriuspy import search, util
 public_interface = (
     'BLMSearch',
     'BPMSearch',
+    'GammaMonitorSearch',
     'HLTimeSearch',
     'IDSearch',
     'IOCSearch',
@@ -16,6 +17,7 @@ public_interface = (
     'MASearch',
     'OrbIntlkSearch',
     'PSSearch',
+    'RaBPMSearch'
 )
 
 

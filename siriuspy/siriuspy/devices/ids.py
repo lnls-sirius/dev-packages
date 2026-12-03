@@ -7,6 +7,8 @@ import numpy as _np
 
 from ..search import IDSearch as _IDSearch
 from .device import Device as _Device
+from .device import DeviceSet as _DeviceSet
+from .pwrsupply import PowerSupply as _PwSupply
 
 
 class _ParamPVs:
@@ -57,6 +59,24 @@ class _ParamPVs:
     KPARAM_TOL_RB = None
     KPARAM_CHANGE_CMD = None
 
+    # --- CPARAM ---
+    CPARAM_SP = None
+    CPARAM_RB = None
+    CPARAM_MON = None
+    CPARAM_PARKED_CTE = None
+    CPARAM_MAXACC_SP = None
+    CPARAM_MAXACC_RB = None
+    CPARAM_MAXVELO_SP = None
+    CPARAM_MAXVELO_RB = None
+    CPARAM_VELO_SP = None
+    CPARAM_VELO_RB = None
+    CPARAM_VELO_MON = None
+    CPARAM_ACC_SP = None
+    CPARAM_ACC_RB = None
+    CPARAM_TOL_SP = None
+    CPARAM_TOL_RB = None
+    CPARAM_CHANGE_CMD = None
+
     # --- POL ---
     POL_SEL = None
     POL_STS = None
@@ -69,17 +89,21 @@ class _ParamPVs:
     CENTER_OFFSET_SP = None
     CENTER_OFFSET_RB = None
     CENTER_OFFSET_MON = None
+
     PITCH_MODE_SEL = None
     PITCH_MODE_STS = None
     PITCH_OFFSET_SP = None
     PITCH_OFFSET_RB = None
     PITCH_OFFSET_MON = None
+
     KPARAM_TAPER_SP = None
     KPARAM_TAPER_RB = None
     KPARAM_TAPER_MON = None
+
     TAPER_VELO_MON = None
     TAPER_MIN_CTE = None
     TAPER_MAX_CTE = None
+
     CENTER_OFFSET_VELO_MON = None
     CENTER_OFFSET_MIN_CTE = None
     CENTER_OFFSET_MAX_CTE = None
@@ -106,20 +130,26 @@ class IDBase(_Device):
 
     PARAM_PVS = _ParamPVs()
 
-    PROPERTIES_DEFAULT = \
-        tuple(set(
-            value for key, value in _inspect.getmembers(PARAM_PVS)
-            if not key.startswith('_') and value is not None))
+    PROPERTIES_DEFAULT = tuple(
+        set(
+            value
+            for key, value in _inspect.getmembers(PARAM_PVS)
+            if not key.startswith('_') and value is not None
+        )
+    )
 
     def __init__(self, devname, props2init='all', auto_monitor_mon=True):
         """."""
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
-        self._pols_sel_str = \
-            _IDSearch.conv_idname_2_polarizations(self.devname)
-        self._pols_sts_str = \
-            _IDSearch.conv_idname_2_polarizations_sts(self.devname)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
+        self._pols_sel_str = _IDSearch.conv_idname_2_polarizations(
+            self.devname
+        )
+        self._pols_sts_str = _IDSearch.conv_idname_2_polarizations_sts(
+            self.devname
+        )
 
     # --- general ---
 
@@ -306,7 +336,8 @@ class IDBase(_Device):
             return True
         else:
             return self._write_sp(
-                self.PARAM_PVS.PPARAM_VELO_SP, pparam_speed, timeout)
+                self.PARAM_PVS.PPARAM_VELO_SP, pparam_speed, timeout
+            )
 
     def set_pparameter_speed_max(self, pparam_speed_max, timeout=None):
         """Command to set ID max cruise pparam speed for movement [mm/s]."""
@@ -314,7 +345,8 @@ class IDBase(_Device):
             return True
         else:
             return self._write_sp(
-                self.PARAM_PVS.PPARAM_MAXVELO_SP, pparam_speed_max, timeout)
+                self.PARAM_PVS.PPARAM_MAXVELO_SP, pparam_speed_max, timeout
+            )
 
     def set_pparameter_accel(self, pparam_accel, timeout=None):
         """Command to set ID pparam accel for movement [mm/s²]."""
@@ -322,7 +354,8 @@ class IDBase(_Device):
             return True
         else:
             return self._write_sp(
-                self.PARAM_PVS.PPARAM_ACC_SP, pparam_accel, timeout)
+                self.PARAM_PVS.PPARAM_ACC_SP, pparam_accel, timeout
+            )
 
     def set_pparameter_accel_max(self, pparam_accel_max, timeout=None):
         """Command to set ID max cruise pparam accel for movement [mm/s²]."""
@@ -330,7 +363,8 @@ class IDBase(_Device):
             return True
         else:
             return self._write_sp(
-                self.PARAM_PVS.PPARAM_MAXACC_SP, pparam_accel_max, timeout)
+                self.PARAM_PVS.PPARAM_MAXACC_SP, pparam_accel_max, timeout
+            )
 
     # --- kparameter ---
 
@@ -431,12 +465,14 @@ class IDBase(_Device):
     def set_kparameter_speed(self, kparam_speed, timeout=None):
         """Command to set ID cruise kparam speed for movement [mm/s]."""
         return self._write_sp(
-            self.PARAM_PVS.KPARAM_VELO_SP, kparam_speed, timeout)
+            self.PARAM_PVS.KPARAM_VELO_SP, kparam_speed, timeout
+        )
 
     def set_kparameter_speed_max(self, kparam_speed_max, timeout=None):
         """Command to set ID max cruise kparam speed for movement [mm/s]."""
         return self._write_sp(
-            self.PARAM_PVS.KPARAM_MAXVELO_SP, kparam_speed_max, timeout)
+            self.PARAM_PVS.KPARAM_MAXVELO_SP, kparam_speed_max, timeout
+        )
 
     def set_kparameter_accel(self, kparam_accel, timeout=None):
         """Command to set ID kparam accel for movement [mm/s²]."""
@@ -444,7 +480,8 @@ class IDBase(_Device):
             return True
         else:
             return self._write_sp(
-                self.PARAM_PVS.KPARAM_ACC_SP, kparam_accel, timeout)
+                self.PARAM_PVS.KPARAM_ACC_SP, kparam_accel, timeout
+            )
 
     def set_kparameter_accel_max(self, kparam_accel_max, timeout=None):
         """Command to set ID max cruise kparam accel for movement [mm/s²]."""
@@ -452,7 +489,161 @@ class IDBase(_Device):
             return True
         else:
             return self._write_sp(
-                self.PARAM_PVS.KPARAM_MAXACC_SP, kparam_accel_max, timeout)
+                self.PARAM_PVS.KPARAM_MAXACC_SP, kparam_accel_max, timeout
+            )
+
+    # --- cparameter ---
+
+    @property
+    def cparameter_tol(self):
+        """CParameter position tolerance [mm]."""
+        if self.PARAM_PVS.CPARAM_TOL_RB is None:
+            return self.parameters.CPARAM_TOL
+        else:
+            return self[self.PARAM_PVS.CPARAM_TOL_RB]
+
+    @property
+    def cparameter_parked(self):
+        """Return ID parked cparameter value [mm]."""
+        if self.PARAM_PVS.CPARAM_PARKED_CTE in self.properties_all:
+            return self[self.PARAM_PVS.CPARAM_PARKED_CTE]
+        else:
+            return self.parameters.CPARAM_PARKED
+
+    @property
+    def cparameter_speed_max(self):
+        """Return max cparameter speed readback [mm/s]."""
+        if self.PARAM_PVS.CPARAM_MAXVELO_RB is None:
+            return None
+        else:
+            return self[self.PARAM_PVS.CPARAM_MAXVELO_RB]
+
+    @property
+    def cparameter_speed_max_lims(self):
+        """Return max cparameter speed limits."""
+        if self.PARAM_PVS.CPARAM_MAXVELO_RB is None:
+            return None
+        else:
+            ctrl = self.pv_ctrlvars(self.PARAM_PVS.CPARAM_MAXVELO_SP)
+            lims = [ctrl['lower_ctrl_limit'], ctrl['upper_ctrl_limit']]
+            return lims
+
+    @property
+    def cparameter_speed(self):
+        """Return cparameter speed readback [mm/s]."""
+        if self.PARAM_PVS.CPARAM_VELO_RB is None:
+            return None
+        else:
+            return self[self.PARAM_PVS.CPARAM_VELO_SP]
+
+    @property
+    def cparameter_speed_mon(self):
+        """Return cparameter speed monitor [mm/s]."""
+        if self.PARAM_PVS.CPARAM_VELO_MON is None:
+            return None
+        else:
+            return self[self.PARAM_PVS.CPARAM_VELO_MON]
+
+    @property
+    def cparameter_accel_max(self):
+        """Return maximum cparameter acceleration [mm/s²]."""
+        if self.PARAM_PVS.CPARAM_MAXACC_RB is None:
+            return None
+        else:
+            return self[self.PARAM_PVS.CPARAM_MAXACC_RB]
+
+    @property
+    def cparameter_accel_max_lims(self):
+        """Return max cparameter accel limits."""
+        if self.PARAM_PVS.CPARAM_MAXACC_RB is None:
+            return None
+        else:
+            ctrl = self.pv_ctrlvars(self.PARAM_PVS.CPARAM_MAXACC_SP)
+            lims = [ctrl['lower_ctrl_limit'], ctrl['upper_ctrl_limit']]
+            return lims
+
+    @property
+    def cparameter_accel(self):
+        """Return cparameter acceleration [mm/s²]."""
+        if self.PARAM_PVS.CPARAM_ACC_RB is None:
+            return None
+        else:
+            return self[self.PARAM_PVS.CPARAM_ACC_RB]
+
+    @property
+    def cparameter_lims(self):
+        """Return ID cparameter lower control limit [mm]."""
+        if self.PARAM_PVS.CPARAM_VELO_SP is None:
+            return None
+        else:
+            ctrl = self.pv_ctrlvars(self.PARAM_PVS.CPARAM_SP)
+            return [ctrl['lower_ctrl_limit'], ctrl['upper_ctrl_limit']]
+
+    @property
+    def cparameter(self):
+        """Return ID cparameter readback [mm]."""
+        if self.PARAM_PVS.CPARAM_RB is None:
+            return None
+        else:
+            return self[self.PARAM_PVS.CPARAM_RB]
+
+    @property
+    def cparameter_mon(self):
+        """Return ID cparameter monitor [mm]."""
+        if self.PARAM_PVS.CPARAM_MON is None:
+            return None
+        else:
+            return self[self.PARAM_PVS.CPARAM_MON]
+
+    @property
+    def cparameter_move_eta(self):
+        """Return estimated moving time to reach cparameter RB position."""
+        # NOTE: the IOC may provide this as PV in the future
+        pparam_eta, _ = self.calc_move_eta(self.cparameter, None)
+        return pparam_eta
+
+    def set_cparameter(self, pparam, timeout=None):
+        """Set ID target cparameter for movement [mm]."""
+        if self.PARAM_PVS.CPARAM_SP is None:
+            return True
+        else:
+            return self._write_sp(self.PARAM_PVS.CPARAM_SP, pparam, timeout)
+
+    def set_cparameter_speed(self, pparam_speed, timeout=None):
+        """Command to set ID cruise cparameterspeed for movement [mm/s]."""
+        if self.PARAM_PVS.CPARAM_VELO_SP is None:
+            return True
+        else:
+            return self._write_sp(
+                self.PARAM_PVS.CPARAM_VELO_SP, pparam_speed, timeout
+            )
+
+    def set_cparameter_speed_max(self, pparam_speed_max, timeout=None):
+        """Command to set ID max cruise pparam speed for movement [mm/s]."""
+        if self.PARAM_PVS.CPARAM_MAXVELO_SP is None:
+            return True
+        else:
+            return self._write_sp(
+                self.PARAM_PVS.CPARAM_MAXVELO_SP, pparam_speed_max, timeout
+            )
+
+    def set_cparameter_accel(self, pparam_accel, timeout=None):
+        """Command to set ID pparam accel for movement [mm/s²]."""
+        if self.PARAM_PVS.CPARAM_ACC_SP is None:
+            return True
+        else:
+            return self._write_sp(
+                self.PARAM_PVS.CPARAM_ACC_SP, pparam_accel, timeout
+            )
+
+    def set_cparameter_accel_max(self, pparam_accel_max, timeout=None):
+        """Command to set ID max cruise pparam accel for movement [mm/s²]."""
+        if self.PARAM_PVS.CPARAM_MAXACC_SP is None:
+            return True
+        else:
+            return self._write_sp(
+                self.PARAM_PVS.CPARAM_MAXACC_SP, pparam_accel_max, timeout
+            )
 
     # --- checks ---
 
@@ -485,23 +676,38 @@ class IDBase(_Device):
 
     def wait_move_start(self, timeout=None):
         """Wait for movement to start."""
-        return self._wait('Moving-Mon', 1, timeout)
+        return self.wait('Moving-Mon', 1, timeout)
 
     def wait_move_finish(self, timeout=None):
         """Wait for movement to finish."""
-        return self._wait('Moving-Mon', 0, timeout)
+        return self.wait('Moving-Mon', 0, timeout)
 
-    def wait_move_config(self, pparam, kparam, timeout):
+    def wait_move_config(self, pparam, cparam, kparam, timeout):
         """."""
-        tol_kparam, tol_pparam = self.kparameter_tol, self.pparameter_tol
+        tol_kparam, tol_pparam, tol_cparam = (
+            self.kparameter_tol,
+            self.pparameter_tol,
+            self.cparameter_tol,
+        )
         # wait for movement within reasonable time
         time_init = _time.time()
         while True:
-            k_pos_ok = True if kparam is None else \
-                abs(abs(self.kparameter_mon) - abs(kparam)) <= tol_kparam
-            p_pos_ok = True if pparam is None else \
-                abs(self.pparameter_mon - pparam) <= tol_pparam
-            if p_pos_ok and k_pos_ok and not self.is_moving:
+            k_pos_ok = (
+                True
+                if kparam is None
+                else abs(abs(self.kparameter_mon) - abs(kparam)) <= tol_kparam
+            )
+            p_pos_ok = (
+                True
+                if pparam is None
+                else abs(self.pparameter_mon - pparam) <= tol_pparam
+            )
+            c_pos_ok = (
+                True
+                if cparam is None
+                else abs(self.cparameter_mon - cparam) <= tol_cparam
+            )
+            if p_pos_ok and k_pos_ok and c_pos_ok and not self.is_moving:
                 return True
             if _time.time() - time_init > timeout:
                 print(f'tol_total: {timeout:.3f} s')
@@ -556,29 +762,41 @@ class IDBase(_Device):
         success = True
         success &= self.cmd_move_pparameter_start(timeout=timeout)
         success &= self.cmd_move_kparameter_start(timeout=timeout)
+        success &= self.cmd_move_cparameter_start(timeout=timeout)
         return success
 
     def cmd_move_pparameter_start(self, timeout=None):
         """Command to start Pparameter movement."""
         return self._move_start(
-            self.PARAM_PVS.PPARAM_CHANGE_CMD, timeout=timeout)
+            self.PARAM_PVS.PPARAM_CHANGE_CMD, timeout=timeout
+        )
 
     def cmd_move_kparameter_start(self, timeout=None):
         """Command to start Kparameter movement."""
         return self._move_start(
-            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout)
+            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout
+        )
+
+    def cmd_move_cparameter_start(self, timeout=None):
+        """Command to start Cparameter movement."""
+        return self._move_start(
+            self.PARAM_PVS.CPARAM_CHANGE_CMD, timeout=timeout
+        )
 
     def cmd_change_polarization_start(self, timeout=None):
         """Change polarization."""
-        return self._move_start(
-            self.PARAM_PVS.POL_CHANGE_CMD, timeout=timeout)
+        return self._move_start(self.PARAM_PVS.POL_CHANGE_CMD, timeout=timeout)
 
     def cmd_move_park(self, timeout=None):
         """Move ID to parked config."""
-        pparam, kparam = self.pparameter_parked, self.kparameter_parked
+        pparam, cparam, kparam = (
+            self.pparameter_parked,
+            self.cparameter_parked,
+            self.kparameter_parked,
+        )
         if self.PARAM_PVS.START_PARKING_CMD is None:
             # composed pparam and kparam movement by this class
-            return self.cmd_move(pparam, kparam, timeout)
+            return self.cmd_move(pparam, cparam, kparam, timeout)
         else:
             # composed pparam and kparam movement by IOC
             # first set param RBs for ETA computation and PVs consistency
@@ -586,38 +804,53 @@ class IDBase(_Device):
                 return False
             if not self.set_kparameter(kparam):
                 return False
+            if not self.set_cparameter(cparam):
+                return False
             timeout = self.calc_move_timeout(None, None, timeout)
             self[self.PARAM_PVS.START_PARKING_CMD] = 1
-            return self.wait_move_config(pparam, kparam, timeout)
+            return self.wait_move_config(pparam, cparam, kparam, timeout)
 
     def cmd_move_pparameter(self, pparam=None, timeout=None):
         """Command to set and start pparam movement."""
         pparam = self.pparameter if pparam is None else pparam
-        return self.cmd_move(pparam, None, timeout)
+        return self.cmd_move(pparam, None, None, timeout)
 
     def cmd_move_kparameter(self, kparam=None, timeout=None):
         """Command to set and start kparam movement."""
         kparam = self.kparameter if kparam is None else kparam
-        return self.cmd_move(None, kparam, timeout)
+        return self.cmd_move(None, None, kparam, timeout)
 
-    def cmd_move(self, pparam=None, kparam=None, timeout=None):
+    def cmd_move_cparameter(self, cparam=None, timeout=None):
+        """Command to set and start cparam movement."""
+        cparam = self.cparameter if cparam is None else cparam
+        return self.cmd_move(None, cparam, None, timeout)
+
+    def cmd_move(self, pparam=None, cparam=None, kparam=None, timeout=None):
         """Command to set and start pparam and kparam movements.
 
-        Args
+        Args:
             pparam : target pparameter value
             kparam : target kparameter value
             timeout : additional timeout beyond movement ETA. [s]
         """
         if self.PARAM_PVS.PPARAM_SP is None:
             pparam = None
+        if self.PARAM_PVS.CPARAM_SP is None:
+            cparam = None
 
         # set target pparam and kparam
         t0_ = _time.time()
-        if pparam is not None and \
-                not self.set_pparameter(pparam, timeout=timeout):
+        if pparam is not None and not self.set_pparameter(
+            pparam, timeout=timeout
+        ):
             return False
-        if kparam is not None and \
-                not self.set_kparameter(kparam, timeout=timeout):
+        if kparam is not None and not self.set_kparameter(
+            kparam, timeout=timeout
+        ):
+            return False
+        if cparam is not None and not self.set_cparameter(
+            cparam, timeout=timeout
+        ):
             return False
         t1_ = _time.time()
         if timeout is not None:
@@ -625,21 +858,27 @@ class IDBase(_Device):
 
         # command move start
         t0_ = _time.time()
-        if pparam is not None and \
-                not self.cmd_move_pparameter_start(timeout=timeout):
+        if pparam is not None and not self.cmd_move_pparameter_start(
+            timeout=timeout
+        ):
             return False
-        if kparam is not None and \
-                not self.cmd_move_kparameter_start(timeout=timeout):
+        if kparam is not None and not self.cmd_move_kparameter_start(
+            timeout=timeout
+        ):
+            return False
+        if cparam is not None and not self.cmd_move_cparameter_start(
+            timeout=timeout
+        ):
             return False
         t1_ = _time.time()
         if timeout is not None:
             timeout = max(timeout - (t1_ - t0_), 0)
 
         # calc timeout
-        timeout = self.calc_move_timeout(pparam, kparam, timeout)
+        timeout = self.calc_move_timeout(pparam, cparam, kparam, timeout)
 
         # wait for movement within timeout based on movement ETA
-        return self.wait_move_config(pparam, kparam, timeout)
+        return self.wait_move_config(pparam, cparam, kparam, timeout)
 
     def cmd_change_polarization(self, polarization, timeout=None):
         """."""
@@ -652,7 +891,8 @@ class IDBase(_Device):
 
         # set desired polarization
         if not self._write_sp(
-                self.PARAM_PVS.POL_SEL, polarization, timeout=timeout):
+            self.PARAM_PVS.POL_SEL, polarization, timeout=timeout
+        ):
             return False
         t1_ = _time.time()
         timeout = max(0, timeout - (t1_ - t0_))
@@ -664,10 +904,13 @@ class IDBase(_Device):
         timeout = max(0, timeout - (t2_ - t0_))
 
         # wait for polarization value within timeout
-        return self._wait(
-            self.PARAM_PVS.POL_MON, polarization, timeout=timeout, comp='eq')
+        return self.wait(
+            self.PARAM_PVS.POL_MON, polarization, timeout=timeout, comp='eq'
+        )
 
-    def calc_move_eta(self, pparam_goal=None, kparam_goal=None):
+    def calc_move_eta(
+        self, pparam_goal=None, cparam_goal=None, kparam_goal=None
+    ):
         """Estimate moving time for each parameter separately."""
         # pparameter
         param_goal, param_val = pparam_goal, self.pparameter_mon
@@ -677,7 +920,8 @@ class IDBase(_Device):
             dparam = abs(param_goal - param_val)
             dparam = 0 if dparam < param_tol else dparam
             pparam_eta = IDBase._calc_move_eta_model(
-                dparam, param_vel, param_acc)
+                dparam, param_vel, param_acc
+            )
         else:
             pparam_eta = 0.0
 
@@ -689,24 +933,45 @@ class IDBase(_Device):
             dparam = abs(abs(param_goal) - abs(param_val))  # abs for DELTA
             dparam = 0 if dparam < param_tol else dparam
             kparam_eta = IDBase._calc_move_eta_model(
-                dparam, param_vel, param_acc)
+                dparam, param_vel, param_acc
+            )
         else:
             kparam_eta = 0.0
 
-        return pparam_eta, kparam_eta
+        # cparameter
+        param_goal, param_val = cparam_goal, self.cparameter_mon
+        param_tol = self.cparameter_tol
+        param_vel, param_acc = self.cparameter_speed, self.cparameter_accel
+        if None not in (param_goal, param_val):
+            dparam = abs(param_goal - param_val)
+            dparam = 0 if dparam < param_tol else dparam
+            cparam_eta = IDBase._calc_move_eta_model(
+                dparam, param_vel, param_acc
+            )
+        else:
+            cparam_eta = 0.0
 
-    def calc_move_eta_composed(self, pparam_eta, kparam_eta):
+        return pparam_eta, cparam_eta, kparam_eta
+
+    def calc_move_eta_composed(self, pparam_eta, cparam_eta, kparam_eta):
         """."""
-        # model: here pparam and kparam as serial in time
-        eta = pparam_eta + kparam_eta
+        # model: here pparam, kparam and cparam as serial in time
+        eta = pparam_eta + kparam_eta + cparam_eta
         return eta
 
     def calc_move_timeout(
-            self, pparam_goal=None, kparam_goal=None, timeout=None):
+        self,
+        pparam_goal=None,
+        cparam_goal=None,
+        kparam_goal=None,
+        timeout=None,
+    ):
         """."""
         # calc timeout
-        pparam_eta, kparam_eta = self.calc_move_eta(pparam_goal, kparam_goal)
-        eta = self.calc_move_eta_composed(pparam_eta, kparam_eta)
+        pparam_eta, cparam_eta, kparam_eta = self.calc_move_eta(
+            pparam_goal, cparam_goal, kparam_goal
+        )
+        eta = self.calc_move_eta_composed(pparam_eta, cparam_eta, kparam_eta)
         eta = 1.1 * eta + 0.5  # add safety margins
         timeout = eta if timeout is None else eta + timeout
         return timeout
@@ -729,23 +994,24 @@ class IDBase(_Device):
     def _write_sp(self, propties_sp, values, timeout=None, pvs_sp_rb=None):
         timeout = timeout or self._DEF_TIMEOUT
         if isinstance(propties_sp, str):
-            propties_sp = (propties_sp, )
-            values = (values, )
+            propties_sp = (propties_sp,)
+            values = (values,)
         success = True
         for propty_sp, value in zip(propties_sp, values):
             if pvs_sp_rb is not None and propty_sp in pvs_sp_rb:
                 # pv is unique for SP and RB variables.
                 propty_rb = propty_sp
             else:
-                propty_rb = \
-                    propty_sp.replace('-SP', '-RB').replace('-Sel', '-Sts')
+                propty_rb = propty_sp.replace('-SP', '-RB').replace(
+                    '-Sel', '-Sts'
+                )
             self[propty_sp] = value
             if isinstance(value, float):
-                success &= super()._wait_float(
-                    propty_rb, value, timeout=timeout)
+                success &= self.wait_float(propty_rb, value, timeout=timeout)
             else:
-                success &= super()._wait(
-                    propty_rb, value, timeout=timeout, comp='eq')
+                success &= self.wait(
+                    propty_rb, value, timeout=timeout, comp='eq'
+                )
         return success
 
     def _wait_propty(self, propty, value, timeout=None):
@@ -781,16 +1047,20 @@ class IDFullMovCtrl(IDBase):
     # --- PARAM_PVS ---
     PARAM_PVS = _ParamPVs()
 
-    PROPERTIES_DEFAULT = \
-        tuple(set(
-            value for key, value in _inspect.getmembers(PARAM_PVS)
-            if not key.startswith('_') and value is not None))
+    PROPERTIES_DEFAULT = tuple(
+        set(
+            value
+            for key, value in _inspect.getmembers(PARAM_PVS)
+            if not key.startswith('_') and value is not None
+        )
+    )
 
     def __init__(self, devname, props2init='all', auto_monitor_mon=True):
         """."""
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
 
         # --- gap speeds ----
 
@@ -887,8 +1157,9 @@ class IDFullMovCtrl(IDBase):
 
     def set_center_offset(self, center_offset, timeout=None):
         """Set ID center offset for movement [mm]."""
-        return self._write_sp(self.PARAM_PVS.CENTER_OFFSET_SP, center_offset,
-                              timeout)
+        return self._write_sp(
+            self.PARAM_PVS.CENTER_OFFSET_SP, center_offset, timeout
+        )
 
 
 class APU(IDBase):
@@ -897,11 +1168,13 @@ class APU(IDBase):
     class DEVICES:
         """Device names."""
 
-        APU22_08SB = 'SI-08SB:ID-APU22'
+        # APU22_08SB = 'SI-08SB:ID-APU22' # APU22 -> IVU18
         APU22_09SA = 'SI-09SA:ID-APU22'
-        APU58_11SP = 'SI-11SP:ID-APU58'
-        ALL = (
-            APU22_08SB, APU22_09SA, APU58_11SP, )
+        # APU58_11SP = 'SI-11SP:ID-APU58' # APU58 -> UE44
+        APU22_17SA = 'SI-17SA:ID-APU22'
+        APU58_16SB = 'SI-16SB:ID-APU58'
+        APU22_20SB = 'SI-20SB:ID-APU22'
+        ALL = (APU22_09SA, APU58_16SB, APU22_17SA, APU22_20SB)
 
     _CMD_MOVE_STOP, _CMD_MOVE_START = 1, 3
     _CMD_MOVE = 3
@@ -918,10 +1191,13 @@ class APU(IDBase):
     PARAM_PVS.KPARAM_VELO_MON = 'PhaseSpeed-Mon'
     PARAM_PVS.KPARAM_CHANGE_CMD = 'DevCtrl-Cmd'
 
-    PROPERTIES_DEFAULT = \
-        tuple(set(
-            value for key, value in _inspect.getmembers(PARAM_PVS)
-            if not key.startswith('_') and value is not None))
+    PROPERTIES_DEFAULT = tuple(
+        set(
+            value
+            for key, value in _inspect.getmembers(PARAM_PVS)
+            if not key.startswith('_') and value is not None
+        )
+    )
 
     def __init__(self, devname, props2init='all', auto_monitor_mon=True):
         """."""
@@ -931,7 +1207,8 @@ class APU(IDBase):
 
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
 
     # --- phase speeds ----
 
@@ -1004,10 +1281,10 @@ class APU(IDBase):
     def _write_sp(self, propties_sp, values, timeout=None):
         pvs_sp_rb = ('Phase-SP', 'PhaseSpeed-SP')
         return super()._write_sp(
-            propties_sp, values, timeout=timeout, pvs_sp_rb=pvs_sp_rb)
+            propties_sp, values, timeout=timeout, pvs_sp_rb=pvs_sp_rb
+        )
 
-    def _move_start(
-            self, cmd_propty, timeout=None, cmd_value=_CMD_MOVE_START):
+    def _move_start(self, cmd_propty, timeout=None, cmd_value=_CMD_MOVE_START):
         return super()._move_start(cmd_propty, timeout, cmd_value)
 
 
@@ -1018,7 +1295,7 @@ class PAPU(IDBase):
         """Device names."""
 
         PAPU50_17SA = 'SI-17SA:ID-PAPU50'
-        ALL = (PAPU50_17SA, )
+        ALL = (PAPU50_17SA,)
 
     # --- PARAM_PVS ---
     PARAM_PVS = _ParamPVs()
@@ -1036,20 +1313,30 @@ class PAPU(IDBase):
 
     _properties = (
         'PwrPhase-Mon',
-        'EnblAndReleasePhase-Sel', 'EnblAndReleasePhase-Sts',
+        'EnblAndReleasePhase-Sel',
+        'EnblAndReleasePhase-Sts',
         'AllowedToChangePhase-Mon',
-        'StopPhase-Cmd', 'Log-Mon',
+        'StopPhase-Cmd',
+        'Log-Mon',
     )
     _properties_papu = (
-        'Home-Cmd', 'EnblPwrPhase-Cmd', 'ClearErr-Cmd',
+        'Home-Cmd',
+        'EnblPwrPhase-Cmd',
+        'ClearErr-Cmd',
         'BeamLineCtrl-Mon',
     )
 
-    PROPERTIES_DEFAULT = \
-        tuple(set(
-            value for key, value in _inspect.getmembers(PARAM_PVS)
-            if not key.startswith('_') and value is not None)) + \
-        _properties + _properties_papu
+    PROPERTIES_DEFAULT = (
+        tuple(
+            set(
+                value
+                for key, value in _inspect.getmembers(PARAM_PVS)
+                if not key.startswith('_') and value is not None
+            )
+        )
+        + _properties
+        + _properties_papu
+    )
 
     def __init__(self, devname=None, props2init='all', auto_monitor_mon=True):
         """."""
@@ -1061,7 +1348,8 @@ class PAPU(IDBase):
 
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
 
     @property
     def log_mon(self):
@@ -1165,16 +1453,16 @@ class PAPU(IDBase):
     def cmd_move_phase_enable(self, timeout=None):
         """Command to release and enable ID phase movement."""
         self['EnblAndReleasePhase-Sel'] = 1
-        return super()._wait(
-            'AllowedToChangePhase-Mon',
-            1, timeout=timeout, comp='eq')
+        return self.wait(
+            'AllowedToChangePhase-Mon', 1, timeout=timeout, comp='eq'
+        )
 
     def cmd_move_phase_disable(self, timeout=None):
         """Command to disable and break ID phase movement."""
         self['EnblAndReleasePhase-Sel'] = 0
-        return super()._wait(
-            'AllowedToChangePhase-Mon',
-            0, timeout=timeout, comp='eq')
+        return self.wait(
+            'AllowedToChangePhase-Mon', 0, timeout=timeout, comp='eq'
+        )
 
     def cmd_move_enable(self, timeout=None):
         """Command to release and enable ID phase and gap movements."""
@@ -1214,7 +1502,7 @@ class EPU(PAPU):
         """Device names."""
 
         EPU50_10SB = 'SI-10SB:ID-EPU50'
-        ALL = (EPU50_10SB, )
+        ALL = (EPU50_10SB,)
 
     # --- PARAM_PVS ---
     PARAM_PVS = _ParamPVs()
@@ -1245,14 +1533,26 @@ class EPU(PAPU):
     PARAM_PVS.POL_MON = 'Polarization-Mon'
     PARAM_PVS.POL_CHANGE_CMD = 'ChangePolarization-Cmd'
 
-    PROPERTIES_DEFAULT = PAPU._properties + \
-        tuple(set(
-            value for key, value in _inspect.getmembers(PARAM_PVS)
-            if not key.startswith('_') and value is not None)) + \
-        ('EnblPwrAll-Cmd', 'PwrGap-Mon', 'Status-Mon',
-         'EnblAndReleaseGap-Sel', 'EnblAndReleaseGap-Sts',
-         'AllowedToChangeGap-Mon',
-         'IsBusy-Mon', 'Stop-Cmd',)
+    PROPERTIES_DEFAULT = (
+        PAPU._properties
+        + tuple(
+            set(
+                value
+                for key, value in _inspect.getmembers(PARAM_PVS)
+                if not key.startswith('_') and value is not None
+            )
+        )
+        + (
+            'EnblPwrAll-Cmd',
+            'PwrGap-Mon',
+            'Status-Mon',
+            'EnblAndReleaseGap-Sel',
+            'EnblAndReleaseGap-Sts',
+            'AllowedToChangeGap-Mon',
+            'IsBusy-Mon',
+            'Stop-Cmd',
+        )
+    )
 
     def __init__(self, devname=None, props2init='all', auto_monitor_mon=True):
         """."""
@@ -1264,7 +1564,8 @@ class EPU(PAPU):
 
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
 
     @property
     def status(self):
@@ -1359,7 +1660,7 @@ class EPU(PAPU):
             return True
         self['EnblPwrAll-Cmd'] = 1
         props_values = {'PwrPhase-Mon': 1, 'PwrGap-Mon': 1}
-        return self._wait_set(props_values, timeout=timeout)
+        return self.wait_several(props_values, timeout=timeout)
 
     # --- set methods ---
 
@@ -1380,16 +1681,16 @@ class EPU(PAPU):
     def cmd_move_gap_enable(self, timeout=None):
         """Command to release and enable ID gap movement."""
         self['EnblAndReleaseGap-Sel'] = 1
-        return super()._wait(
-            'AllowedToChangeGap-Mon',
-            1, timeout=timeout, comp='eq')
+        return self.wait(
+            'AllowedToChangeGap-Mon', 1, timeout=timeout, comp='eq'
+        )
 
     def cmd_move_gap_disable(self, timeout=None):
         """Command to disable and break ID gap movement."""
         self['EnblAndReleaseGap-Sel'] = 0
-        return super()._wait(
-            'AllowedToChangeGap-Mon',
-            0, timeout=timeout, comp='eq')
+        return self.wait(
+            'AllowedToChangeGap-Mon', 0, timeout=timeout, comp='eq'
+        )
 
     def cmd_move_enable(self, timeout=None):
         """Command to release and enable ID phase and gap movements."""
@@ -1443,7 +1744,7 @@ class DELTA(IDBase):
         """Device names."""
 
         DELTA52_10SB = 'SI-10SB:ID-DELTA52'
-        ALL = (DELTA52_10SB, )
+        ALL = (DELTA52_10SB,)
 
     # --- PARAM_PVS ---
     PARAM_PVS = _ParamPVs()
@@ -1486,17 +1787,32 @@ class DELTA(IDBase):
     PARAM_PVS.POL_MON = 'Pol-Mon'
     PARAM_PVS.POL_CHANGE_CMD = 'PolChange-Cmd'
 
-    PROPERTIES_DEFAULT = tuple(set(
-        value for key, value in _inspect.getmembers(PARAM_PVS)
-        if not key.startswith('_') and value is not None))
+    PROPERTIES_DEFAULT = tuple(
+        set(
+            value
+            for key, value in _inspect.getmembers(PARAM_PVS)
+            if not key.startswith('_') and value is not None
+        )
+    )
     PROPERTIES_DEFAULT = PROPERTIES_DEFAULT + (
-        'CSDVirtPos-Mon', 'CSEVirtPos-Mon',
-        'CIEVirtPos-Mon', 'CIDVirtPos-Mon',
-        'IsOperational-Mon', 'MotorsEnbld-Mon',
-        'Alarm-Mon', 'Intlk-Mon', 'IntlkBits-Mon', 'IntlkLabels-Cte',
-        'ConsistentSetPoints-Mon', 'PLCState-Mon',
-        'Energy-SP', 'Energy-RB', 'Energy-Mon',
-        'KValue-SP', 'KValue-RB', 'KValue-Mon',
+        'CSDVirtPos-Mon',
+        'CSEVirtPos-Mon',
+        'CIEVirtPos-Mon',
+        'CIDVirtPos-Mon',
+        'IsOperational-Mon',
+        'MotorsEnbld-Mon',
+        'Alarm-Mon',
+        'Intlk-Mon',
+        'IntlkBits-Mon',
+        'IntlkLabels-Cte',
+        'ConsistentSetPoints-Mon',
+        'PLCState-Mon',
+        'Energy-SP',
+        'Energy-RB',
+        'Energy-Mon',
+        'KValue-SP',
+        'KValue-RB',
+        'KValue-Mon',
     )
 
     def __init__(self, devname=None, props2init='all', auto_monitor_mon=True):
@@ -1509,7 +1825,8 @@ class DELTA(IDBase):
 
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
 
     @property
     def is_operational(self):
@@ -1581,7 +1898,7 @@ class WIG(IDBase):
         """Device names."""
 
         WIG180_14SB = 'SI-14SB:ID-WIG180'
-        ALL = (WIG180_14SB, )
+        ALL = (WIG180_14SB,)
 
     # NOTE: IOC yet to be written!
     PROPERTIES_DEFAULT = ('Gap-SP', 'Gap-RB', 'Gap-Mon')
@@ -1596,7 +1913,8 @@ class WIG(IDBase):
 
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
 
 
 class IVU(IDFullMovCtrl):
@@ -1606,8 +1924,9 @@ class IVU(IDFullMovCtrl):
         """Device names."""
 
         IVU18_08SB = 'SI-08SB:ID-IVU18'
+        IVU18_11SP = "SI-11SP:ID-SIMUL"
         IVU18_14SB = 'SI-14SB:ID-IVU18'
-        ALL = (IVU18_08SB, IVU18_14SB)
+        ALL = (IVU18_08SB, IVU18_11SP, IVU18_14SB)
 
     # --- PARAM_PVS ---
     PARAM_PVS = _ParamPVs()
@@ -1645,9 +1964,13 @@ class IVU(IDFullMovCtrl):
     PARAM_PVS.KPARAM_TAPER_RB = 'KParamTaper-RB'
     PARAM_PVS.KPARAM_TAPER_MON = 'KParamTaper-Mon'
 
-    PROPERTIES_DEFAULT = tuple(set(
-        value for key, value in _inspect.getmembers(PARAM_PVS)
-        if not key.startswith('_') and value is not None))
+    PROPERTIES_DEFAULT = tuple(
+        set(
+            value
+            for key, value in _inspect.getmembers(PARAM_PVS)
+            if not key.startswith('_') and value is not None
+        )
+    )
 
     def __init__(self, devname, props2init='all', auto_monitor_mon=True):
         """."""
@@ -1657,7 +1980,8 @@ class IVU(IDFullMovCtrl):
 
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
 
     # --- center offset ---
     @property
@@ -1715,7 +2039,8 @@ class IVU(IDFullMovCtrl):
         if self.pitch_mode_status:
             raise ValueError('Pitch mode must be disabled.')
         return self._move_start(
-            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout)
+            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout
+        )
 
     def cmd_move_pitch_start(self, timeout=None):
         """Command to start pitch movement."""
@@ -1724,7 +2049,8 @@ class IVU(IDFullMovCtrl):
         if not _np.isclose(self.taper_mon, 0, atol=1e-3):
             raise ValueError('Taper must be zero.')
         return self._move_start(
-            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout)
+            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout
+        )
 
     def cmd_move_center_start(self, timeout=None):
         """Command to start center movement."""
@@ -1733,13 +2059,13 @@ class IVU(IDFullMovCtrl):
         if not _np.isclose(self.taper_mon, 0, atol=1e-3):
             raise ValueError('Taper must be zero.')
         return self._move_start(
-            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout)
+            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout
+        )
 
     # --- cmd_reset
     def cmd_reset(self, timeout=None):
         """Command to reset undulator."""
-        return self._write_sp(
-            self.PARAM_PVS.RESET, True, timeout=timeout)
+        return self._write_sp(self.PARAM_PVS.RESET, True, timeout=timeout)
 
 
 class VPU(IDFullMovCtrl):
@@ -1805,37 +2131,51 @@ class VPU(IDFullMovCtrl):
 
     PARAM_PVS.KPARAM_CHANGE_CMD = 'MoveStart-Cmd'
 
-    PROPERTIES_DEFAULT = \
-        tuple(set(
-            value for key, value in _inspect.getmembers(PARAM_PVS)
-            if not key.startswith('_') and value is not None))
+    PROPERTIES_DEFAULT = tuple(
+        set(
+            value
+            for key, value in _inspect.getmembers(PARAM_PVS)
+            if not key.startswith('_') and value is not None
+        )
+    )
 
     @property
     def center_offset_lims(self):
         """Return center offset lims [mm]."""
-        if (self.PARAM_PVS.CENTER_OFFSET_MIN_CTE and
-                self.PARAM_PVS.CENTER_OFFSET_MAX_CTE) is None:
+        if (
+            self.PARAM_PVS.CENTER_OFFSET_MIN_CTE
+            and self.PARAM_PVS.CENTER_OFFSET_MAX_CTE
+        ) is None:
             return None
-        return [self[self.PARAM_PVS.CENTER_OFFSET_MIN_CTE],
-                self[self.PARAM_PVS.CENTER_OFFSET_MAX_CTE]]
+        return [
+            self[self.PARAM_PVS.CENTER_OFFSET_MIN_CTE],
+            self[self.PARAM_PVS.CENTER_OFFSET_MAX_CTE],
+        ]
 
     @property
     def pitch_offset_lims(self):
         """Return pitch offset lims [mm]."""
-        if (self.PARAM_PVS.PITCH_OFFSET_MIN_CTE and
-                self.PARAM_PVS.PITCH_OFFSET_MAX_CTE) is None:
+        if (
+            self.PARAM_PVS.PITCH_OFFSET_MIN_CTE
+            and self.PARAM_PVS.PITCH_OFFSET_MAX_CTE
+        ) is None:
             return None
-        return [self[self.PARAM_PVS.PITCH_OFFSET_MIN_CTE],
-                self[self.PARAM_PVS.PITCH_OFFSET_MAX_CTE]]
+        return [
+            self[self.PARAM_PVS.PITCH_OFFSET_MIN_CTE],
+            self[self.PARAM_PVS.PITCH_OFFSET_MAX_CTE],
+        ]
 
     @property
     def taper_lims(self):
         """Return taper lims [mm]."""
-        if (self.PARAM_PVS.TAPER_MIN_CTE and
-                self.PARAM_PVS.TAPER_MAX_CTE) is None:
+        if (
+            self.PARAM_PVS.TAPER_MIN_CTE and self.PARAM_PVS.TAPER_MAX_CTE
+        ) is None:
             return None
-        return [self[self.PARAM_PVS.TAPER_MIN_CTE],
-                self[self.PARAM_PVS.TAPER_MAX_CTE]]
+        return [
+            self[self.PARAM_PVS.TAPER_MIN_CTE],
+            self[self.PARAM_PVS.TAPER_MAX_CTE],
+        ]
 
     @property
     def center_offset_speed_mon(self):
@@ -1869,26 +2209,184 @@ class VPU(IDFullMovCtrl):
 
         # call base class constructor
         super().__init__(
-            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon)
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
 
     # --- cmd move
     def cmd_move_start(self, timeout=None):
         """Command to move undulator."""
         return self._move_start(
-            self.PARAM_PVS.KPARAM_CHANGE_CMD,
-            timeout=timeout)
+            self.PARAM_PVS.KPARAM_CHANGE_CMD, timeout=timeout
+        )
 
     # --- cmd_reset
     def cmd_reset(self, timeout=None):
         """Command to reset undulator."""
-        return self._write_sp(
-            self.PARAM_PVS.RESET, 1, timeout=timeout)
+        return self._write_sp(self.PARAM_PVS.RESET, 1, timeout=timeout)
 
     # --- cmd_abort
     def cmd_abort(self, timeout=None):
         """Command to abort undulator motion."""
-        return self._write_sp(
-            self.PARAM_PVS.MOVE_ABORT, 1, timeout=timeout)
+        return self._write_sp(self.PARAM_PVS.MOVE_ABORT, 1, timeout=timeout)
+
+
+class UE44(IDBase):
+    """UE44 Insertion Device."""
+
+    class DEVICES:
+        """Device names."""
+
+        UE44_11SP = 'SI-11SP:ID-UE44'
+        ALL = (UE44_11SP,)
+
+    # --- PARAM_PVS ---
+    PARAM_PVS = _ParamPVs()
+    PARAM_PVS.PERIOD_LEN_CTE = 'PeriodLength-Cte'
+    PARAM_PVS.IS_MOVING = 'Moving-Mon'
+    PARAM_PVS.START_PARKING_CMD = 'StartParking-Cmd'
+    PARAM_PVS.MOVE_ABORT = 'Abort-Cmd'
+    PARAM_PVS.PPARAM_SP = 'PParam-SP'
+    PARAM_PVS.PPARAM_RB = 'PParam-RB'
+    PARAM_PVS.PPARAM_MON = 'PParam-Mon'
+    PARAM_PVS.PPARAM_PARKED_CTE = 'PParamParked-Cte'
+    PARAM_PVS.PPARAM_MAXVELO_SP = 'MaxVelo-SP'
+    PARAM_PVS.PPARAM_MAXVELO_RB = 'MaxVelo-RB'
+    PARAM_PVS.KPARAM_VELO_SP = 'Velo-SP'
+    PARAM_PVS.KPARAM_VELO_RB = 'Velo-RB'
+    PARAM_PVS.PPARAM_VELO_SP = 'Velo-SP'
+    PARAM_PVS.PPARAM_VELO_RB = 'Velo-RB'
+    PARAM_PVS.CPARAM_VELO_SP = 'Velo-SP'
+    PARAM_PVS.CPARAM_VELO_RB = 'Velo-RB'
+    PARAM_PVS.PPARAM_CHANGE_CMD = 'PParamChange-Cmd'
+    PARAM_PVS.KPARAM_SP = 'KParam-SP'
+    PARAM_PVS.KPARAM_RB = 'KParam-RB'
+    PARAM_PVS.KPARAM_MON = 'KParam-Mon'
+    PARAM_PVS.KPARAM_PARKED_CTE = 'KParamParked-Cte'
+    PARAM_PVS.KPARAM_MAXVELO_SP = 'MaxVelo-SP'
+    PARAM_PVS.KPARAM_MAXVELO_RB = 'MaxVelo-RB'
+    PARAM_PVS.KPARAM_CHANGE_CMD = 'KParamChange-Cmd'
+    PARAM_PVS.CPARAM_SP = 'CParam-SP'
+    PARAM_PVS.CPARAM_RB = 'CParam-RB'
+    PARAM_PVS.CPARAM_MON = 'CParam-Mon'
+    PARAM_PVS.CPARAM_CHANGE_CMD = 'CParamChange-Cmd'
+
+    PARAM_PVS.POL_SEL = 'Pol-Sel'
+    PARAM_PVS.POL_MON = 'Pol-Mon'
+    PARAM_PVS.POL_CHANGE_CMD = 'PolChange-Cmd'
+
+    PROPERTIES_DEFAULT = tuple(
+        set(
+            value
+            for key, value in _inspect.getmembers(PARAM_PVS)
+            if not key.startswith('_') and value is not None
+        )
+    )
+    PROPERTIES_DEFAULT = PROPERTIES_DEFAULT + (
+        'TIPos-Mon',
+        'TOPos-Mon',
+        'BIPos-Mon',
+        'BOPos-Mon',
+        'Offset-Mon',
+    )
+
+    def __init__(self, devname=None, props2init='all', auto_monitor_mon=True):
+        """."""
+        # check if device exists
+        if devname is None:
+            devname = self.DEVICES.UE44_11SP
+        if devname not in self.DEVICES.ALL:
+            raise NotImplementedError(devname)
+
+        # call base class constructor
+        super().__init__(
+            devname, props2init=props2init, auto_monitor_mon=auto_monitor_mon
+        )
+
+    # --- cassette positions ---
+
+    @property
+    def pos_ti_mon(self):
+        """Return longitudinal position of TI [mm]."""
+        return self['TIPos-Mon']
+
+    @property
+    def pos_to_mon(self):
+        """Return longitudinal position of TO [mm]."""
+        return self['TOPos-Mon']
+
+    @property
+    def pos_bi_mon(self):
+        """Return longitudinal position of BI [mm]."""
+        return self['BIPos-Mon']
+
+    @property
+    def pos_bo_mon(self):
+        """Return longitudinal position of BO [mm]."""
+        return self['BOPos-Mon']
+
+    @property
+    def offset_mon(self):
+        """Return longitudinal offset of ID [mm]."""
+        return self['Offset-Mon']
+
+
+class S3PWMain(_Device):
+    """Superconducting three pole wiggler ID (w/o pwrsupplies)."""
+
+    class _PARAM_PVS:  # noqa: N801
+        PULSE_SYNC_CMD = 'SyncEnbl-Cmd'
+
+    PARAM_PVS = _PARAM_PVS()
+    PROPERTIES_DEFAULT = tuple(
+        set(
+            value
+            for key, value in _inspect.getmembers(PARAM_PVS)
+            if not key.startswith('_') and value is not None
+        )
+    )
+
+    def cmd_pulsesynch(self):
+        """Command to enable pulse synch."""
+        self[self.PARAM_PVS.PULSE_SYNC_CMD] = 1
+
+
+class S3PW(_DeviceSet):
+    """Superconducting three pole wiggler ID."""
+
+    class DEVICES:
+        """Device names."""
+
+        S3PW_15SP = 'SI-15SP:ID-S3PW'
+        S3PW_CENCOIL = 'SI-15SP:ID-S3PW:PSCenCoil'
+        S3PW_LATCOIL = 'SI-15SP:ID-S3PW:PSLatCoil'
+        ALL = (S3PW_15SP, S3PW_CENCOIL, S3PW_LATCOIL)
+
+    def __init__(self, devname):
+        """."""
+        # check if device exists
+        if devname not in S3PW.DEVICES.ALL:
+            raise NotImplementedError(devname)
+
+        s3pw_main = S3PWMain(S3PW.DEVICES.S3PW_15SP)
+        ps_central = _PwSupply(S3PW.DEVICES.S3PW_CENCOIL)
+        ps_lateral = _PwSupply(S3PW.DEVICES.S3PW_LATCOIL)
+        devices = (s3pw_main, ps_central, ps_lateral)
+        # call base class constructor
+        super().__init__(
+            devices=devices, devname=devname
+        )
+
+    @property
+    def dev_s3pw_main(self):
+        return self.devices[0]
+
+    @property
+    def dev_ps_central(self):
+        return self.devices[1]
+
+    @property
+    def dev_ps_lateral(self):
+        return self.devices[2]
 
 
 class ID(IDBase):
@@ -1896,6 +2394,7 @@ class ID(IDBase):
 
     class DEVICES:
         """Device names."""
+
         APU = APU.DEVICES
         PAPU = PAPU.DEVICES
         EPU = EPU.DEVICES
@@ -1903,9 +2402,19 @@ class ID(IDBase):
         WIG = WIG.DEVICES
         IVU = IVU.DEVICES
         VPU = VPU.DEVICES
-        ALL = APU.ALL + PAPU.ALL + \
-            EPU.ALL + DELTA.ALL + \
-            WIG.ALL + IVU.ALL + VPU.ALL
+        UE44 = UE44.DEVICES
+        S3PW = S3PW.DEVICES
+        ALL = (
+            APU.ALL
+            + PAPU.ALL
+            + EPU.ALL
+            + DELTA.ALL
+            + WIG.ALL
+            + IVU.ALL
+            + VPU.ALL
+            + UE44.ALL
+            + S3PW.ALL
+        )
 
     def __new__(cls, devname, **kwargs):
         """."""
@@ -1932,5 +2441,9 @@ class ID(IDBase):
             return IVU
         elif devname in VPU.DEVICES.ALL:
             return VPU
+        elif devname in UE44.DEVICES.ALL:
+            return UE44
+        elif devname in S3PW.DEVICES.ALL:
+            return S3PW
         else:
             return None

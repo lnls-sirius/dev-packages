@@ -3,11 +3,9 @@
 from copy import deepcopy as _dcopy
 
 import numpy as _np
-
 from mathphys.functions import get_namedtuple as _get_namedtuple
 
 from ..search import BPMSearch as _BPMSearch, PSSearch as _PSSearch
-
 from . import exceptions as _exceptions
 from .pvarch import PVDataSet as _PVDataSet
 from .time import Time as _Time
@@ -18,8 +16,8 @@ class BaseDevice(_PVDataSet):
 
     _CONV = 0.001
 
-    DEVICES = _get_namedtuple('Devices', ('a', ))
-    PROPTIES = _get_namedtuple('Propties', ('a', ))
+    DEVICES = _get_namedtuple('Devices', ('a',))
+    PROPTIES = _get_namedtuple('Propties', ('a',))
 
     Time = _Time
 
@@ -42,7 +40,9 @@ class BaseDevice(_PVDataSet):
         self._times = None
         self._values = None
         super().__init__(pvnames, connector=connector)
-        self._parallel_query_bin_interval = 3600
+        self.query_split_interval = 3600
+        self.processing_type = self.ProcessingTypes.Mean
+        self.processing_type_param1 = 1
 
     @property
     def devnames(self):
@@ -59,12 +59,12 @@ class BaseDevice(_PVDataSet):
         """Return retrieved orbit interpolated values."""
         return self._values
 
-    def update(self, mean_sec=None, parallel=True):
+    def update(self, query_timeout=None):
         """Update state by retrieving data."""
-        super().update(mean_sec=mean_sec, parallel=parallel)
+        super().update(query_timeout=query_timeout)
 
         # interpolate data
-        self._times, self._values = self._interpolate_data(mean_sec)
+        self._times, self._values = self._interpolate_data()
 
     # --- private methods ---
 
@@ -73,17 +73,21 @@ class BaseDevice(_PVDataSet):
         pvnames = []
         return devnames, pvnames
 
-    def _interpolate_data(self, mean_sec):
+    def _interpolate_data(self):
         # calc mean_sec if not passed
         nr_pvs = len(self._pvdata)
+        mean_sec = self.processing_type_param1
         if mean_sec is None:
-            mean_sec = sum(map(
-                lambda p: p.timestamp[1]-p.timestamp[0],
-                self._pvdata.values()))
+            mean_sec = sum(
+                map(
+                    lambda p: p.timestamp[1] - p.timestamp[0],
+                    self._pvdata.values(),
+                )
+            )
             mean_sec /= nr_pvs
 
         # times vector
-        t0_, t1_ = self.timestamp_start, self.timestamp_stop
+        t0_, t1_ = self.time_start.timestamp(), self.time_stop.timestamp()
         times = _np.arange(t0_, t1_, mean_sec)
 
         # builds orbit matrix using interpolation
@@ -118,11 +122,13 @@ class Orbit(BaseDevice):
     _CONV = 0.001  # [nm -> um]
 
     DEVICES = _get_namedtuple(
-        'Devices', ('TB_BPM', 'TS_BPM', 'BO_BPM', 'SI_BPM', 'SI_PBPM'))
+        'Devices', ('TB_BPM', 'TS_BPM', 'BO_BPM', 'SI_BPM', 'SI_PBPM')
+    )
     PROPTIES = _get_namedtuple(
         'Propties',
         ('PosX', 'PosY', 'PosQ', 'Sum'),
-        ('PosX-Mon', 'PosY-Mon', 'PosQ-Mon', 'Sum-Mon'))
+        ('PosX-Mon', 'PosY-Mon', 'PosQ-Mon', 'Sum-Mon'),
+    )
 
     def __init__(self, devname='SI_BPM', propty='PosX-Mon', connector=None):
         """."""
@@ -132,7 +138,7 @@ class Orbit(BaseDevice):
     def _get_pvnames(self):
         sec, dev = self._devname.split('_')
         devnames = _dcopy(_BPMSearch.get_names({'sec': sec, 'dev': dev}))
-        pvnames = tuple(dev+':'+self._propty for dev in devnames)
+        pvnames = tuple(dev + ':' + self._propty for dev in devnames)
         return devnames, pvnames
 
 
@@ -144,18 +150,41 @@ class Correctors(BaseDevice):
     DEVICES = _get_namedtuple(
         'Devices',
         (
-            'TB_CH', 'TB_CV', 'TS_CH', 'TS_CV',
-            'BO_CH', 'BO_CV', 'SI_CH', 'SI_CV', 'SI_FCH', 'SI_FCV'
-        )
+            'TB_CH',
+            'TB_CV',
+            'TS_CH',
+            'TS_CV',
+            'BO_CH',
+            'BO_CV',
+            'SI_CH',
+            'SI_CV',
+            'SI_FCH',
+            'SI_FCV',
+        ),
     )
     PROPTIES = _get_namedtuple(
         'Propties',
         (
-            'Curr_Mon', 'Curr_Ref', 'Curr_SP', 'Curr_RB',
-            'Kick_Mon', 'Kick_Ref', 'Kick_SP', 'Kick_RB',),
+            'Curr_Mon',
+            'Curr_Ref',
+            'Curr_SP',
+            'Curr_RB',
+            'Kick_Mon',
+            'Kick_Ref',
+            'Kick_SP',
+            'Kick_RB',
+        ),
         (
-            'Current-Mon', 'CurrentRef-Mon', 'Current-SP', 'Current-RB',
-            'Kick-Mon', 'KickRef-Mon', 'Kick-SP', 'Kick-RB'))
+            'Current-Mon',
+            'CurrentRef-Mon',
+            'Current-SP',
+            'Current-RB',
+            'Kick-Mon',
+            'KickRef-Mon',
+            'Kick-SP',
+            'Kick-RB',
+        ),
+    )
 
     def __init__(self, devname='SI_CH', propty='Current-Mon', connector=None):
         """."""
@@ -165,7 +194,7 @@ class Correctors(BaseDevice):
     def _get_pvnames(self):
         sec, dev = self._devname.split('_')
         devnames = _PSSearch.get_psnames({'sec': sec, 'dev': dev})
-        pvnames = tuple(dev+':'+self._propty for dev in devnames)
+        pvnames = tuple(dev + ':' + self._propty for dev in devnames)
         return devnames, pvnames
 
 
@@ -174,16 +203,30 @@ class TrimQuads(BaseDevice):
 
     _CONV = 1  # [urad -> urad]
 
-    DEVICES = _get_namedtuple(
-        'Devices', ('TB_QN', 'TS_QN', 'SI_QN', 'SI_QS'))
+    DEVICES = _get_namedtuple('Devices', ('TB_QN', 'TS_QN', 'SI_QN', 'SI_QS'))
     PROPTIES = _get_namedtuple(
         'Propties',
         (
-            'Curr_Mon', 'Curr_Ref', 'Curr_SP', 'Curr_RB',
-            'KL_Mon', 'KL_Ref', 'KL_SP', 'KL_RB',),
+            'Curr_Mon',
+            'Curr_Ref',
+            'Curr_SP',
+            'Curr_RB',
+            'KL_Mon',
+            'KL_Ref',
+            'KL_SP',
+            'KL_RB',
+        ),
         (
-            'Current-Mon', 'CurrentRef-Mon', 'Current-SP', 'Current-RB',
-            'KL-Mon', 'KLRef-Mon', 'KL-SP', 'KL-RB'))
+            'Current-Mon',
+            'CurrentRef-Mon',
+            'Current-SP',
+            'Current-RB',
+            'KL-Mon',
+            'KLRef-Mon',
+            'KL-SP',
+            'KL-RB',
+        ),
+    )
 
     def __init__(self, devname='SI_QS', propty='Current-Mon', connector=None):
         """."""
@@ -197,5 +240,5 @@ class TrimQuads(BaseDevice):
             devnames = [dev for f in devnames if 'Fam' not in dev]
         else:
             devnames = _PSSearch.get_psnames({'sec': sec, 'dev': dev})
-        pvnames = tuple(dev+':'+self._propty for dev in devnames)
+        pvnames = tuple(dev + ':' + self._propty for dev in devnames)
         return devnames, pvnames

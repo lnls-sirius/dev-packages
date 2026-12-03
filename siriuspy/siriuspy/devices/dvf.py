@@ -1,10 +1,11 @@
 """DVF devices."""
 
 import numpy as _np
-
 from mathphys.functions import get_namedtuple as _get_namedtuple
-from mathphys.imgproc import Image2D_Fit as _Image2D_Fit
-from mathphys.imgproc import FitGaussianScipy as _FitGaussianScipy
+from mathphys.imgproc import (
+    FitGaussianScipy as _FitGaussianScipy,
+    Image2D_Fit as _Image2D_Fit
+)
 
 from .device import Device as _Device
 from .device import _PVAccessor, _PVNames
@@ -422,7 +423,7 @@ class DVF(_Device):
         # check readback values
         for propty, value in props_values.items():
             propty = self._get_propty(propty)
-            if not self._wait(propty + "_RBV", value, timeout=timeout):
+            if not self.wait(propty + '_RBV', value, timeout=timeout):
                 return False
 
         # configure image acquisition parameters
@@ -513,7 +514,7 @@ class DVF(_Device):
         timeout = timeout or self._default_timeout
         self[propty] = value
         propty = self._get_propty(propty)
-        return self._wait(propty + "_RBV", value, timeout=timeout)
+        return self.wait(propty + '_RBV', value, timeout=timeout)
 
 
 class DVFImgProc(DVF):
@@ -837,32 +838,32 @@ class CAXDtc(DVFImgProc, _PVAccessor):
 
         # DVF z translation
         self.PVS.Z         = pvprefix + "E"          # Motor base name -> points to sp value
-        self.PVS.Z_SP      = pvprefix + "E.VAL"      # Setpoint value 
-        self.PVS.Z_MON     = pvprefix + "E.RBV"      # Readback value 
-        self.PVS.Z_HILM    = pvprefix + "E.HLM"      # High limit     
-        self.PVS.Z_LOLM    = pvprefix + "E.LLM"      # Low limit 
+        self.PVS.Z_SP      = pvprefix + "E.VAL"      # Setpoint value
+        self.PVS.Z_MON     = pvprefix + "E.RBV"      # Readback value
+        self.PVS.Z_HILM    = pvprefix + "E.HLM"      # High limit
+        self.PVS.Z_LOLM    = pvprefix + "E.LLM"      # Low limit
         self.PVS.Z_ENBL    = pvprefix + "E.CNEN"     # Enable/Disable
         self.PVS.Z_DMVN    = pvprefix + "E.DMOV"    # Done moving
         self.PVS.Z_MVN     = pvprefix + "E.MOVN"     # Motor is moving
-        self.PVS.Z_STOP    = pvprefix + "E.STOP"     # Stop command   
+        self.PVS.Z_STOP    = pvprefix + "E.STOP"     # Stop command
         self.PVS.Z_DESC    = pvprefix + "E.DESC"     # Description
 
         # DVF lens focus control
         self.PVS.LENS      = pvprefix + "F"          # Motor base name -> points to sp value
-        self.PVS.LENS_SP   = pvprefix + "F.VAL"      # Setpoint value 
-        self.PVS.LENS_MON  = pvprefix + "F.RBV"      # Readback value 
-        self.PVS.LENS_HILM = pvprefix + "F.HLM"      # High limit     
-        self.PVS.LENS_LOLM = pvprefix + "F.LLM"      # Low limit 
+        self.PVS.LENS_SP   = pvprefix + "F.VAL"      # Setpoint value
+        self.PVS.LENS_MON  = pvprefix + "F.RBV"      # Readback value
+        self.PVS.LENS_HILM = pvprefix + "F.HLM"      # High limit
+        self.PVS.LENS_LOLM = pvprefix + "F.LLM"      # Low limit
         self.PVS.LENS_ENBL = pvprefix + "F.CNEN"     # Enable/Disable
         self.PVS.LENS_DMVN = pvprefix + "F.DMOV"    # Done moving
         self.PVS.LENS_MVN  = pvprefix + "F.MOVN"     # Motor is moving
-        self.PVS.LENS_STOP = pvprefix + "F.STOP"     # Stop command   
+        self.PVS.LENS_STOP = pvprefix + "F.STOP"     # Stop command
         self.PVS.LENS_DESC = pvprefix + "F.DESC"     # Description
 
         # Create PROPERTIES_DEFAULT from PVS
         self.PROPERTIES_DEFAULT = DVFImgProc.PROPERTIES_DEFAULT + tuple(
             set(vars(self.PVS).values())
-        )  
+        )
 
     def _get_pvname(self, propty):
         """Override to handle motor PVs that live under base devname.
@@ -874,5 +875,3 @@ class CAXDtc(DVFImgProc, _PVAccessor):
             return self._motor_devname + ":" + propty
         # All other PVs follow normal pattern
         return super()._get_pvname(propty)
-    
-

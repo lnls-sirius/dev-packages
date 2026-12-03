@@ -20,7 +20,7 @@ from .currinfo import (
     CurrInfoBO,
     CurrInfoLinear,
     CurrInfoSI,
-    CurrInfoTranspEff,
+    CurrInfoTranspEff
 )
 from .dcct import DCCT
 from .device import Device, DeviceSet
@@ -33,7 +33,7 @@ from .fofb import (
     FamFOFBControllers,
     FOFBCtrlDCC,
     FOFBCtrlRef,
-    HLFOFB,
+    HLFOFB
 )
 from .fofb_acq import (
     FamFOFBLamp,
@@ -41,12 +41,13 @@ from .fofb_acq import (
     FOFBCtrlLamp,
     FOFBCtrlSysId,
     FOFBPSLamp,
-    FOFBPSSysId,
+    FOFBPSSysId
 )
 from .fpmosc import FPMOsc
+from .gamma_monitor import FamGammaMonitors, GammaCounter, GammaMonitor
 from .ict import ICT, TranspEff
-from .idff import IDFF
-from .ids import APU, DELTA, EPU, ID, IDBase, IVU, PAPU, VPU, WIG
+from .idff import IDFF, IDFFCtrl, IDFFCtrlHard, IDFFCtrlSoft
+from .ids import APU, DELTA, EPU, ID, IDBase, IVU, PAPU, VPU, WIG, UE44, S3PW
 from .injctrl import InjCtrl
 from .injsys import (
     BOPSRampStandbyHandler,
@@ -54,7 +55,7 @@ from .injsys import (
     InjSysPUModeHandler,
     InjSysStandbyHandler,
     LinacStandbyHandler,
-    PUMagsStandbyHandler,
+    PUMagsStandbyHandler
 )
 from .intlkctrl import ASMPSCtrl, ASPPSCtrl, BLInterlockCtrl
 from .lienergy import LIEnergy
@@ -65,7 +66,7 @@ from .orbit_interlock import (
     BaseOrbitIntlk,
     BPMOrbitIntlk,
     HLOrbitInterlock,
-    OrbitInterlock,
+    OrbitInterlock
 )
 from .posang import PosAng
 from .psconv import PSProperty, StrengthConv
@@ -74,7 +75,7 @@ from .pwrsupply import (
     PowerSupply,
     PowerSupplyFBP,
     PowerSupplyFC,
-    PowerSupplyPU,
+    PowerSupplyPU
 )
 from .rf import (
     ASLLRF,
@@ -88,14 +89,14 @@ from .rf import (
     SILLRFPreAmp,
     SIRFACAmp,
     SIRFCavMonitor,
-    SIRFDCAmp,
+    SIRFDCAmp
 )
 from .scraper import ScraperH, ScraperV
 from .screen import Screen
 from .sofb import SOFB
 from .syncd import DevicesSync
 from .timing import Event, EVG, HLTiming, Trigger
-from .tune import Tune, TuneCorr, TuneFrac, TuneProc
+from .tune import TuneFrac, SITuneProc, BOTuneProc, Tune, SITuneCorr
 
 del device, bpm, dcct, egun, ict, lillrf, modltr
 del pwrsupply, posang, psconv, pssofb, rf, injsys, injctrl
