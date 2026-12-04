@@ -2370,18 +2370,15 @@ class S3PW(_DeviceSet):
     _NR_PTS_WFM = 1024
     _IMAX = 236
 
-    def __init__(self, devname):
+    def __init__(self):
         """."""
-        # check if device exists
-        if devname not in S3PW.DEVICES.ALL:
-            raise NotImplementedError(devname)
 
         s3pw_main = S3PWMain(S3PW.DEVICES.S3PW_15SP)
         ps_central = _PwSupply(S3PW.DEVICES.S3PW_CENCOIL)
         ps_lateral = _PwSupply(S3PW.DEVICES.S3PW_LATCOIL)
         devices = (s3pw_main, ps_central, ps_lateral)
         # call base class constructor
-        super().__init__(devices=devices, devname=devname)
+        super().__init__(devices=devices)
 
     @property
     def dev_s3pw_main(self):
