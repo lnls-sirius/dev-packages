@@ -2333,6 +2333,12 @@ class UE44(IDBase):
 class S3PWMain(_Device):
     """Superconducting three pole wiggler ID (w/o pwrsupplies)."""
 
+    class DEVICES:
+        """Device names."""
+
+        S3PW_15SP = 'SI-15SP:ID-S3PW'
+        ALL = (S3PW_15SP,)
+
     class _PARAM_PVS:  # noqa: N801
         PULSE_SYNC_CMD = 'SyncEnbl-Cmd'
 
