@@ -438,9 +438,9 @@ class Const(_csdev.Const):
             'PsMtmAcqSamplesPre-RB': {
                 'type': 'int', 'value': 80000, 'lolim': 0, 'hilim': 1_000_000},
             'PsMtmAcqSamplesPost-SP': {
-                'type': 'int', 'value': 80000, 'lolim': 0, 'hilim': 1_000_000},
+                'type': 'int', 'value': 20000, 'lolim': 0, 'hilim': 1_000_000},
             'PsMtmAcqSamplesPost-RB': {
-                'type': 'int', 'value': 80000, 'lolim': 0, 'hilim': 1_000_000},
+                'type': 'int', 'value': 20000, 'lolim': 0, 'hilim': 1_000_000},
             'PsMtmAcqConfig-Cmd': {'type': 'int', 'value': 0},
 
             # Config devices
