@@ -76,6 +76,7 @@ class _ASCurrInfoApp(_CurrInfoApp):
         self._pvs_database = _get_database(self.ACC)
         self._meas = None
         self._wfms = None
+        self._acq_wfms = True
         self._thread = None
         self.osc_obj = self.OSC
 
@@ -179,13 +180,23 @@ class LICurrInfoApp(_ASCurrInfoApp):
         TB_ICT2=1.00000,
     )
 
+    def write(self, reason, value):
+        """Write value to reason and let callback update PV database."""
+        status = False
+        if reason == 'LI-Glob:AP-CurrInfo:AcquireWfms-Sel':
+            self._acq_wfms = bool(value)
+            self.run_callbacks('LI-Glob:AP-CurrInfo:AcquireWfms-Sts', value)
+            status = True
+        return status
+
     def _get_measurement(self):
         try:
             self._meas, wfms = self.osc_obj.acquire(
                 acq_meas=True,
-                acq_wfms=True
+                acq_wfms=self._acq_wfms
             )
-            self._wfms = {chan: _Waveform(*wfms[chan]) for chan in wfms}
+            if self._acq_wfms:
+                self._wfms = {chan: _Waveform(*wfms[chan]) for chan in wfms}
         except Exception as err:
             _log.error(str(err))
 
@@ -194,7 +205,7 @@ class LICurrInfoApp(_ASCurrInfoApp):
         super()._update_pvs('TB', self.TBICT1, self.TBICT2)
 
         # run process_wfm thread, if the case
-        if self._thread and self._thread.is_alive():
+        if not self._acq_wfms or (self._thread and self._thread.is_alive()):
             return
         self._thread = _Thread(target=self._update_wfms, daemon=True)
         self._thread.start()
