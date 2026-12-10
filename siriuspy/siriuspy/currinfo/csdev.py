@@ -54,7 +54,13 @@ def get_litbts_currinfo_database(acc):
     """Return LI, TB, TS, CurrentInfo Soft IOC database."""
     pref = acc + '-Glob:AP-CurrInfo:'
     pvs_db = {pref + 'Version-Cte': {'type': 'string', 'value': 'UNDEF'}}
-
+    if acc == 'LI':
+        def_db = {
+            'type': 'enum', 'value': _c.DsblEnbl.Enbl,
+            'enums': _et.DSBL_ENBL, 'unit': 'acqwfms'
+        }
+        pvs_db[pref + 'AcquireWfms-Sel'] = _dcopy(def_db)
+        pvs_db[pref + 'AcquireWfms-Sts'] = _dcopy(def_db)
     devices = {
         'LI': ('LI-01:DI-ICT-1:', 'LI-01:DI-ICT-2:'),
         'TB': ('TB-02:DI-ICT:', 'TB-04:DI-ICT:'),

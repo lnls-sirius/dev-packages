@@ -180,6 +180,15 @@ class LICurrInfoApp(_ASCurrInfoApp):
         TB_ICT2=1.00000,
     )
 
+    def write(self, reason, value):
+        """Write value to reason and let callback update PV database."""
+        status = False
+        if reason == 'LI-Glob:AP-CurrInfo:AcquireWfms-Sel':
+            self._acq_wfms = bool(value)
+            self.run_callbacks('LI-Glob:AP-CurrInfo:AcquireWfms-Sts', value)
+            status = True
+        return status
+
     def _get_measurement(self):
         try:
             self._meas, wfms = self.osc_obj.acquire(
