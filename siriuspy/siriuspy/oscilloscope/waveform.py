@@ -303,7 +303,7 @@ class Waveform:
             ValueError: If other Waveform instance has a different time grid.
         """
         if isinstance(other, Waveform):
-            if not _np.array_equal(self._tim, other.tim):
+            if not _np.allclose(self._tim, other.tim):
                 raise ValueError(
                     "Waveform instances must share the same time grid."
                 )
