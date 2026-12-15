@@ -481,8 +481,14 @@ class SITuneCorr(_Device):
         'DeltaTuneX-RB',
         'DeltaTuneY-SP',
         'DeltaTuneY-RB',
+        'RefTuneX-SP',
+        'RefTuneX-RB',
+        'RefTuneY-SP',
+        'RefTuneY-RB',
         'SetNewRefKL-Cmd',
         'ApplyDelta-Cmd',
+        'LoopState-Sel',
+        'LoopState-Sts',
     )
 
     def __init__(self, devname=None, props2init='all'):
@@ -512,6 +518,33 @@ class SITuneCorr(_Device):
     @delta_tuney.setter
     def delta_tuney(self, value):
         self['DeltaTuneY-SP'] = value
+
+    @property
+    def ref_tunex(self):
+        """Reference horizontal tune for tune feedback."""
+        return self['RefTuneX-RB']
+
+    @ref_tunex.setter
+    def ref_tunex(self, value):
+        self['RefTuneX-SP'] = value
+
+    @property
+    def ref_tuney(self):
+        """Reference vertical tune for tune feedback."""
+        return self['RefTuneY-RB']
+
+    @ref_tuney.setter
+    def ref_tuney(self, value):
+        self['RefTuneY-SP'] = value
+
+    @property
+    def feedback_loop_state(self):
+        """Tune feedback loop state."""
+        return self['LoopState-Sts']
+
+    @feedback_loop_state.setter
+    def feedback_loop_state(self, value):
+        self['LoopState-Sel'] = value
 
     def cmd_update_reference(self):
         """Update reference tunes."""
