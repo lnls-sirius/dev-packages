@@ -542,10 +542,6 @@ class SITuneCorr(_Device):
         """Tune feedback loop state."""
         return self['LoopState-Sts']
 
-    @feedback_loop_state.setter
-    def feedback_loop_state(self, value):
-        self['LoopState-Sel'] = value
-
     def cmd_update_reference(self):
         """Update reference tunes."""
         self['SetNewRefKL-Cmd'] = 1
@@ -555,3 +551,13 @@ class SITuneCorr(_Device):
         """Apply delta tunes."""
         self['ApplyDelta-Cmd'] = 1
         return True
+
+    def cmd_enable_feedback_loop(self, timeout=TuneFrac.DEF_TIMEOUT):
+        """Enable tune feedback loop."""
+        self['LoopState-Sel'] = 1
+        return self.wait('LoopState-Sel', value=1, timeout=timeout)
+
+    def cmd_disable_feedback_loop(self, timeout=TuneFrac.DEF_TIMEOUT):
+        """Disable tune feedback loop."""
+        self['LoopState-Sel'] = 0
+        return self.wait('LoopState-Sel', value=0, timeout=timeout)
