@@ -481,8 +481,14 @@ class SITuneCorr(_Device):
         'DeltaTuneX-RB',
         'DeltaTuneY-SP',
         'DeltaTuneY-RB',
+        'RefTuneX-SP',
+        'RefTuneX-RB',
+        'RefTuneY-SP',
+        'RefTuneY-RB',
         'SetNewRefKL-Cmd',
         'ApplyDelta-Cmd',
+        'LoopState-Sel',
+        'LoopState-Sts',
     )
 
     def __init__(self, devname=None, props2init='all'):
@@ -513,6 +519,29 @@ class SITuneCorr(_Device):
     def delta_tuney(self, value):
         self['DeltaTuneY-SP'] = value
 
+    @property
+    def ref_tunex(self):
+        """Reference horizontal tune for tune feedback."""
+        return self['RefTuneX-RB']
+
+    @ref_tunex.setter
+    def ref_tunex(self, value):
+        self['RefTuneX-SP'] = value
+
+    @property
+    def ref_tuney(self):
+        """Reference vertical tune for tune feedback."""
+        return self['RefTuneY-RB']
+
+    @ref_tuney.setter
+    def ref_tuney(self, value):
+        self['RefTuneY-SP'] = value
+
+    @property
+    def feedback_loop_state(self):
+        """Tune feedback loop state."""
+        return self['LoopState-Sts']
+
     def cmd_update_reference(self):
         """Update reference tunes."""
         self['SetNewRefKL-Cmd'] = 1
@@ -522,3 +551,13 @@ class SITuneCorr(_Device):
         """Apply delta tunes."""
         self['ApplyDelta-Cmd'] = 1
         return True
+
+    def cmd_enable_feedback_loop(self, timeout=TuneFrac.DEF_TIMEOUT):
+        """Enable tune feedback loop."""
+        self['LoopState-Sel'] = 1
+        return self.wait('LoopState-Sts', value=1, timeout=timeout)
+
+    def cmd_disable_feedback_loop(self, timeout=TuneFrac.DEF_TIMEOUT):
+        """Disable tune feedback loop."""
+        self['LoopState-Sel'] = 0
+        return self.wait('LoopState-Sts', value=0, timeout=timeout)
