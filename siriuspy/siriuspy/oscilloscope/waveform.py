@@ -8,11 +8,15 @@ except ModuleNotFoundError:
     _lzma = None
 
 import numpy as _np
+import matplotlib.pyplot as _plt
+
 from scipy.signal import (
     butter as _butter,
     filtfilt as _filttilt
 )
 from scipy.signal.windows import tukey as _tukey
+
+from ..clientarch import Time as _Time
 
 
 class Waveform:
@@ -715,3 +719,293 @@ class WaveformUtils:
         gaussf = _np.exp(-0.5 * ((tim - avg_val) / sigma_val) ** 2)
         wfm_arr = amplitude * gaussf + offset
         return Waveform(tim, wfm_arr)
+
+
+class LITBICTData:
+    """."""
+
+    CHN_LI_ICT1 = 'LI_ICT1'
+    CHN_LI_ICT2 = 'LI_ICT2'
+    CHN_TB_ICT1 = 'TB_ICT1'
+    CHN_TB_ICT2 = 'TB_ICT2'
+
+    def __init__(self, data, timestamp=None, **kwargs):
+        """."""
+        self._wfms_ref = dict()
+        self._wfms_diff = dict()
+        self._fit_wfm_basis = None
+        self._fit_coeffs = None
+        self._fit_residues = None
+        self._fit_wfm_fit = None
+        self._fit_charge = None
+        dataproc = self._process_data(data, timestamp)
+        self._timestamp = dataproc[0]
+        self._wfms = dataproc[1]
+        self._wfms_nrpts = dataproc[2]
+
+    @property
+    def timestamp(self):
+        """."""
+        return self._timestamp
+
+    @property
+    def channel_names(self):
+        """."""
+        return list(self._wfms.keys())
+
+    @property
+    def wfms(self):
+        """."""
+        return self._wfms
+
+    @property
+    def wfms_nrpts(self):
+        """."""
+        return self._wfms_nrpts
+
+    @property
+    def wfms_ref(self):
+        """."""
+        return self._wfms_ref
+
+    @property
+    def wfms_diff(self):
+        """."""
+        return self._wfms_diff
+
+    def process_wfms(self):
+        """."""
+        self._wfms_ref = self.create_wfms_ref_pulses(self._wfms)
+        self._wfms_diff = self.create_wfm_diff_pulses(
+            self._wfms, self._wfms_ref
+        )
+        self.fit_wfms()
+
+    @property
+    def fit_coeffs(self):
+        """."""
+        return self._fit_coeffs
+
+    @property
+    def fit_residues(self):
+        """."""
+        return self._fit_residues
+
+    @property
+    def fit_wfm_fit(self):
+        """."""
+        return self._fit_wfm_fit
+
+    @property
+    def fit_charge(self):
+        """."""
+        return self._fit_charge
+
+    def plot_wfms(self, scales=None):
+        """."""
+        tst = self.timestamp
+        tst = f'({_Time(tst)})' if tst is not None else ''
+        title = f'AS-ICT Scope waveforms {tst}'
+        self._plot_waveforms(self._wfms, title=title, scales=scales)
+
+    def plot_wfms_ref(self, scales=None):
+        """."""
+        tst = self.timestamp
+        tst = f'({_Time(tst)})' if tst is not None else ''
+        title = f'AS-ICT Scope ref waveforms {tst}'
+        self._plot_waveforms(self._wfms_ref, title=title, scales=scales)
+
+    def __str__(self):
+        """."""
+        tst = _Time(self._timestamp)
+        strm = ''
+        strm += f'timestamp     : {tst.get_iso8601()}'
+        strm += f'\nwfms_nrpts    : {self._wfms_nrpts}'
+        prs = (
+            'channel',
+            'wfm_min[V]',
+            'wfm_max[V]',
+            'tim_max[µs]',
+            'tim_fwhm[µs]',
+        )
+        strm += '\n{0:<16s}{1:<13s}{2:<13s}{3:<13s}{4:<13s}'.format(*prs)
+        for chn in self.channel_names:
+            wfm = self._wfms[chn]
+            prs = (
+                chn,
+                wfm.wfm_maxmin[1],
+                wfm.wfm_maxmin[0],
+                1e6 * wfm.wfm_tim_max,
+                1e6 * wfm.wfm_tim_fwhm,
+            )
+            strm += (
+                '\n{0:<16s}{1:<+13.3f}{2:<+13.3f}{3:<13.4f}{4:<13.4f}'
+            ).format(*prs)
+        return strm
+
+    def fit_wfms(self, gains=None):
+        """."""
+        gains = dict() if gains is None else gains
+        self._fit_wfm_basis = dict()
+        self._fit_coeffs = dict()
+        self._fit_residues = dict()
+        self._fit_wfm_fit = dict()
+        self._fit_charge = dict()
+        for chn in self.wfms:
+            wfm = self.wfms[chn]
+            wfm_ref = self.wfms_ref[chn]
+            wfm_cte = self.wfms_ref['CONST']
+            wfm_diff = self.wfms_diff[chn]
+            wfm_basis = [wfm_ref, wfm_cte, wfm_diff]
+            coeffs, residues, wfm_fit, *_ = wfm.fit_linear_coeffs(wfm_basis)
+            gain = gains.get(chn, 1.0)
+            self._fit_wfm_basis[chn] = wfm_basis
+            self._fit_coeffs[chn] = coeffs
+            self._fit_residues[chn] = residues
+            self._fit_wfm_fit[chn] = wfm_fit
+            self._fit_charge[chn] = coeffs[0] * gain
+
+    @staticmethod
+    def create_wfms_ref_pulses(wfms):
+        """."""
+        cls_ = LITBICTData
+
+        wfms_ref = dict()
+        tb_ict2 = wfms[cls_.CHN_TB_ICT2]
+
+        # consts
+        wfm = WaveformUtils.gen_uniform(wfms[cls_.CHN_LI_ICT1])
+        wfm = wfm.normalize_integral()
+        wfms_ref['CONST'] = wfm
+
+        wfm0 = 1.0 * tb_ict2
+        wfm0 = wfm0.gen_filtered_and_zeroed_edges()
+        wfm0 = wfm0.normalize_integral()
+
+        # pulse LI ICT1
+        wfm = wfm0.gen_shifted(wfm_ref=wfms[cls_.CHN_LI_ICT1])
+        wfm = wfm.normalize_integral()
+        wfms_ref[cls_.CHN_LI_ICT1] = wfm
+
+        # pulse LI ICT2
+        wfm = wfm0.gen_shifted(wfm_ref=wfms[cls_.CHN_LI_ICT2])
+        wfm = wfm.normalize_integral()
+        wfms_ref[cls_.CHN_LI_ICT2] = wfm
+
+        # pulse TB ICT1
+        wfm = wfm0.gen_shifted(wfm_ref=wfms[cls_.CHN_TB_ICT1])
+        wfm = wfm.normalize_integral()
+        wfms_ref[cls_.CHN_TB_ICT1] = wfm
+
+        # pulse TB ICT2
+        wfms_ref[cls_.CHN_TB_ICT2] = wfm0
+
+        return wfms_ref
+
+    @staticmethod
+    def create_wfm_diff_pulses(wfms, wfms_ref):
+        """."""
+        diff_wfms = dict()
+        ref_const = wfms_ref['CONST']
+        for sgn in wfms:
+            wfm = wfms[sgn]
+            ref_wfm = wfms_ref[sgn]
+            wfm_basis = [ref_wfm, ref_const]
+            coeffs, residues, wfm_fit, *_ = wfm.fit_linear_coeffs(wfm_basis)
+            diff_wfms[sgn] = wfm - wfm_fit
+        return diff_wfms
+
+    @staticmethod
+    def _get_channel_name(chn):
+        """."""
+        if 'LI' in chn and '1' in chn and '_stats' not in chn:
+            return LITBICTData.CHN_LI_ICT1
+        elif 'LI' in chn and '2' in chn and '_stats' not in chn:
+            return LITBICTData.CHN_LI_ICT2
+        elif 'TB' in chn and '1' in chn and '_stats' not in chn:
+            return LITBICTData.CHN_TB_ICT1
+        elif 'TB' in chn and '2' in chn and '_stats' not in chn:
+            return LITBICTData.CHN_TB_ICT2
+        else:
+            return None
+
+    @staticmethod
+    def _process_data(data, timestamp):
+        if 'timestamp' in data:
+            if timestamp is None:
+                timestamp = data['timestamp']
+        if 'li_ict' in data:
+            data = data['li_ict']
+
+        # wfms = dict()
+        wfms_nrpts = None
+        wfms = dict()
+        for chn in data:
+            channel = LITBICTData._get_channel_name(chn)
+            if channel is None:
+                continue
+            wfms[channel] = data[chn]
+        for channel in wfms:
+            tim, wfm = wfms[channel]
+            if tim is None or wfm is None:
+                strm = f'Channel {channel} has no time or waveform data.'
+                raise ValueError(strm)
+            if wfms_nrpts is None:
+                wfms_nrpts = len(wfm)
+            elif len(wfm) != wfms_nrpts:
+                raise ValueError('Waveforms have different number of points.')
+            wfms[channel] = Waveform(tim, wfm)
+        return timestamp, wfms, wfms_nrpts
+
+    @staticmethod
+    def _plot_addinfo(title, legend_flag):
+        """."""
+        _plt.xlabel('Time [µs]')
+        _plt.ylabel('Voltage [mV]')
+        _plt.title(title)
+        if legend_flag:
+            _plt.legend()
+        _plt.tight_layout()
+        _plt.show()
+
+    @staticmethod
+    def _plot_waveforms(wfms, title, scales=None):
+        """."""
+        scales = scales or dict()
+        for channel, wfm in wfms.items():
+            scale = scales.get(channel, 1.0)
+            _plt.plot(1e6 * wfm.tim, 1e3 * wfm.wfm * scale, label=channel)
+        LITBICTData._plot_addinfo(title, True)
+
+
+class LITBICTDataSet:
+    """."""
+
+    def __init__(self, dataset):
+        """."""
+        self._dataset = [LITBICTData(data) for data in dataset]
+
+    @property
+    def dataset(self):
+        """."""
+        return self._dataset
+
+    @property
+    def wfm_nrpts(self):
+        """."""
+        return [data.wfms_nrpts for data in self._dataset]
+
+    @property
+    def timestamps(self):
+        """."""
+        return [data.timestamp for data in self._dataset]
+
+    def __str__(self):
+        """."""
+        strm = ''
+        tsts = self.timestamps
+        strm += f'nr_acquisitions   : {len(self._dataset)}'
+        strm += f'\ntimestamp_start   : {_Time(tsts[0]).get_iso8601()}'
+        strm += f'\ntimestamp_end     : {_Time(tsts[-1]).get_iso8601()}'
+        strm += f'\nwfms_nrpts        : {set(self.wfm_nrpts)}'
+        return strm
