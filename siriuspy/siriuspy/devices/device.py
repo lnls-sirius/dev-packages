@@ -337,6 +337,7 @@ class _PVAccessor:
             return self._wait(dmvn_pv, 0, timeout=timeout)
         return True
 
+
 class Device:
     """Epics Device.
 

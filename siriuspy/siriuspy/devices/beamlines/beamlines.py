@@ -25,14 +25,14 @@ class CAXCtrl(_DeviceSet):
         self.mirror = CAXMirror(
             devname=CAXMirror.DEVICES.CAX_FOE, props2init=props2init, **kwargs
         )
-        self.slit_A1 = CAXSlit(
-            devname=CAXSlit.DEVICES.CAX_A1, props2init=props2init, **kwargs
+        self.wbs1 = CAXSlit(
+            devname=CAXSlit.DEVICES.WBS1, props2init=props2init, **kwargs
         )
         self.dvf_A1 = DVF(
             devname=DVF.DEVICES.CAX_A1, props2init=props2init, **kwargs
         )
-        self.slit_B1 = CAXSlit(
-            devname=CAXSlit.DEVICES.CAX_B1, props2init=props2init, **kwargs
+        self.mbs1 = CAXSlit(
+            devname=CAXSlit.DEVICES.MBS1, props2init=props2init, **kwargs
         )
         self.dvf_B1 = CAXDtc(
             devname=CAXDtc.DEVICES.CAX_B1, props2init=props2init
@@ -40,9 +40,9 @@ class CAXCtrl(_DeviceSet):
 
         devs = [
             self.mirror,
-            self.slit_A1,
+            self.wbs1,
+            self.mbs1,
             self.dvf_A1,
-            self.slit_B1,
             self.dvf_B1,
         ]
 

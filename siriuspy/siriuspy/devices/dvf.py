@@ -27,12 +27,12 @@ class DVF(_Device):
 
     _dvfparam_fields = (
         "MAX_INTENSITY_NR_BITS",
-        "ACQUISITION_TIME_MIN",  # [s]
-        "ACQUISITION_TIME_DEFAULT",  # [s]
-        "EXPOSURE_TIME_DEFAULT",  # [s]
-        "IMAGE_SIZE_Y",  # [pixel]
-        "IMAGE_SIZE_X",  # [pixel]
-        "IMAGE_PIXEL_SIZE",  # [um]
+        "ACQUISITION_TIME_MIN",         # [s]
+        "ACQUISITION_TIME_DEFAULT",     # [s]
+        "EXPOSURE_TIME_DEFAULT",        # [s]
+        "IMAGE_SIZE_Y",                 # [pixel]
+        "IMAGE_SIZE_X",                 # [pixel]
+        "IMAGE_PIXEL_SIZE",             # [um]
         "OPTICS_MAGNIFICATION_FACTOR",  # source to image
     )
 
@@ -139,13 +139,13 @@ class DVF(_Device):
     def intensity_saturation_value(self):
         """Image intensity saturation value."""
         pixel_format_to_num_bits = {
-            0: 8,  # Mono8
+            0: 8,   # Mono8
             1: 12,  # Mono12
             2: 12,  # Mono12Packed
         }
         data_type_to_num_bits = {
-            0: 8,  # Int8
-            1: 8,  # UInt8
+            0: 8,   # Int8
+            1: 8,   # UInt8
             2: 16,  # Int16
             3: 16,  # Uint16
             4: 32,  # Int32

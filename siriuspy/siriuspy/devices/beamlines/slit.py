@@ -1,8 +1,8 @@
 """Slit Control."""
 
 # import inspect as _inspect
-import time as _time
-from types import SimpleNamespace as _SimpleNamespace
+# import time as _time
+# from types import SimpleNamespace as _SimpleNamespace
 
 from ..device import Device as _Device
 from ..device import _PVAccessor, _PVNames
@@ -36,11 +36,11 @@ class CAXSlit(SlitBase):
     class DEVICES:
         """Devices names."""
 
-        CAX_A1 = "CAX:A:PP01"  # WBS1 - before mirror
-        CAX_A2 = "CAX:A:PP02"  # MBS1 - after mirror
-        CAX_B1 = "CAX:B:PP01"  # MBS2 - after mirror
+        WBS1 = "CAX:A:PP01"  # WBS1 - before mirror
+        MBS1 = "CAX:A:PP02"  # MBS1 - after mirror
+        MBS2 = "CAX:B:PP01"  # MBS2 - after mirror
 
-        ALL = (CAX_A1, CAX_A2, CAX_B1)
+        ALL = (WBS1, MBS1, MBS2)
 
     def __init__(self, devname=None, props2init="all", **kwargs):
         """Init."""
